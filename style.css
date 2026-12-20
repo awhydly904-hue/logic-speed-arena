@@ -25,7 +25,7 @@ body {
 }
 
 .container {
-  max-width: 740px;
+  max-width: 760px;
   margin: 0 auto;
 }
 
@@ -76,26 +76,57 @@ body {
   display: none;
 }
 
-.mode-picker {
+.controls-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 10px;
+  gap: 14px;
   margin-top: 16px;
 }
 
-.mode-btn {
+.control-group label {
+  display: block;
+  font-size: 0.9rem;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+
+.select-input {
+  width: 100%;
+  background: var(--card-soft);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 11px 14px;
+  font-size: 0.95rem;
+}
+
+.toggle-row {
+  display: flex !important;
+  align-items: center;
+  gap: 10px;
+  color: var(--text) !important;
+  cursor: pointer;
+}
+
+.mode-picker {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.mode-btn,
+.timer-mode-btn {
   background: var(--card-soft);
   color: var(--muted);
   border: 1px solid var(--border);
   border-radius: 12px;
-  padding: 12px 14px;
-  font-size: 0.95rem;
+  padding: 11px 12px;
+  font-size: 0.92rem;
   font-weight: 600;
   cursor: pointer;
-  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
 }
 
-.mode-btn.active {
+.mode-btn.active,
+.timer-mode-btn.active {
   background: rgba(56, 189, 248, 0.16);
   color: var(--text);
   border-color: var(--accent);
@@ -127,6 +158,52 @@ body {
 
 .record-chip span {
   color: var(--muted);
+}
+
+.history-box {
+  margin-top: 16px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px;
+}
+
+.history-box h3 {
+  font-size: 0.95rem;
+  margin-bottom: 10px;
+  color: var(--accent);
+}
+
+.history-list {
+  display: grid;
+  gap: 8px;
+  font-size: 0.88rem;
+}
+
+.history-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: var(--card-soft);
+  padding: 8px 12px;
+  border-radius: 8px;
+}
+
+.progress-wrap {
+  width: 100%;
+  height: 8px;
+  background: var(--card-soft);
+  border-radius: 999px;
+  overflow: hidden;
+  margin-bottom: 16px;
+}
+
+.progress-bar {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.25s ease;
 }
 
 .quiz-meta {
@@ -201,6 +278,12 @@ body {
   line-height: 1.5;
 }
 
+.hint-text {
+  margin-top: 10px;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
 .actions-row {
   display: flex;
   gap: 10px;
@@ -211,14 +294,14 @@ body {
 .btn {
   border: none;
   border-radius: 12px;
-  padding: 12px 20px;
-  font-size: 0.98rem;
+  padding: 12px 18px;
+  font-size: 0.95rem;
   font-weight: 600;
   cursor: pointer;
 }
 
 #start-btn.btn {
-  margin-top: 20px;
+  margin-top: 18px;
 }
 
 .btn.primary {
