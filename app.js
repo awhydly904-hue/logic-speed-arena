@@ -1,152 +1,59 @@
-\function generateMathQuestions(count = 30) {
-  const generated = [];
+const STORAGE_KEY = "logic_speed_arena_records_v4";
+const PREFS_KEY = "logic_speed_arena_prefs_v4";
+const COUNTDOWN_SECONDS = 30;
 
-  for (let i = 0; i < count; i++) {
-    const type = i % 10;
+const QUESTIONS = [
+  // الكمي والمنطق (50 سؤالاً)
+  { track: "QUANT", category: "كمي - نسب ومساحات", question: "إذا ضاعفنا طول ضلع مربع مرتين، فبكم مرة تزيد مساحته مقارنة بالمساحة الأصلية؟", options: ["مرتين", "3 مرات", "4 مرات", "8 مرات"], answer: 2, hint: "مساحة المربع = الضلع × الضلع.", explain: "المساحة تتناسب طردياً مع مربع الضلع: (2L)² = 4L²." },
+  { track: "QUANT", category: "أنماط ومنطق", question: "ما العدد التالي في المتتابعة: 2، 6، 12، 20، 30، ... ؟", options: ["36", "40", "42", "48"], answer: 2, hint: "احسب الفرق بين كل حد والحد الذي يليه.", explain: "الزيادات متتالية زوجية: +4، +6، +8، +10، ثم +12 لتصبح 42." },
+  { track: "QUANT", category: "احتمالات", question: "كيس فيه 4 كرات حمراء و6 كرات زرقاء. ما احتمال سحب كرة حمراء عشوائياً؟", options: ["1/5", "2/5", "3/5", "2/3"], answer: 1, hint: "اقسم عدد الكرات الحمراء على مجموع الكرات ثم بسّط الكسر.", explain: "عدد الحمراء 4 من أصل 10 كرات: 4/10 = 2/5." },
+  { track: "QUANT", category: "كمي - سرعة وحركة", question: "سيارة تقطع 180 كم خلال ساعتين. كم تقطع في 45 دقيقة بنفس السرعة؟", options: ["45 كم", "60 كم", "67.5 كم", "90 كم"], answer: 2, hint: "أوجد السرعة في الساعة الواحدة، ثم اضرب في ثلاثة أرباع الساعة.", explain: "السرعة = 90 كم/ساعة. في 45 دقيقة (0.75 ساعة): 90 × 0.75 = 67.5 كم." },
+  { track: "QUANT", category: "منطق واستنتاج", question: "إذا كان كل عدد يقبل القسمة على 6 يقبل القسمة على 3، وعدد ما لا يقبل القسمة على 3، فماذا نستنتج؟", options: ["يقبل القسمة على 6", "لا يقبل القسمة على 6", "عدد زوجي دائماً", "لا يمكن الاستنتاج"], answer: 1, hint: "استخدم قاعدة النفي المعاكس (إذا لم تتحقق النتيجة فلم يتحقق الشرط).", explain: "بالنفي المعاكس: لو كان يقبل على 6 لكان يقبل على 3." },
+  { track: "QUANT", category: "كمي - متوسطات", question: "المتوسط الحسابي لخمسة أعداد هو 24. ما مجموع هذه الأعداد الخمسة؟", options: ["29", "96", "120", "144"], answer: 2, hint: "المجموع = المتوسط × عدد القيم.", explain: "المجموع = 24 × 5 = 120." },
+  { track: "QUANT", category: "نسب ومئويات", question: "سعر سلعة 200 ريال، ثم ارتفع بنسبة 25%، ثم خُفّض بنسبة 20%. ما السعر النهائي؟", options: ["190 ريال", "200 ريال", "210 ريال", "220 ريال"], answer: 1, hint: "التخفيض الثاني يُحسب على السعر الجديد (250) وليس الأصلي.", explain: "بعد الزيادة: 200 × 1.25 = 250. بعد التخفيض: 250 × 0.8 = 200 ريال." },
+  { track: "QUANT", category: "هندسة وزوايا", question: "قياس زاويتين متتامتين بنسبة 2 : 3. ما قياس الزاوية الكبرى؟", options: ["36°", "45°", "54°", "60°"], answer: 2, hint: "مجموع الزاويتين المتتامتين يساوي 90°.", explain: "الجزء الواحد = 90 ÷ 5 = 18°، الكبرى = 3 × 18 = 54°." },
+  { track: "QUANT", category: "جبر ومعادلات", question: "إذا كان 3س + 5 = 26، فما قيمة 2س - 1؟", options: ["11", "13", "14", "15"], answer: 1, hint: "أوجد قيمة س أولاً ثم عوّض في المقدار المطلوب.", explain: "3س = 21 إذن س = 7. بالتعويض: 2(7) - 1 = 13." },
+  { track: "QUANT", category: "تحليل بيانات", question: "معدّل درجات طالب في 3 اختبارات هو 80. كم يجب أن يجيب في الاختبار الرابع ليصبح المعدّل 85؟", options: ["90", "95", "100", "105"], answer: 2, hint: "اطرح مجموع الدرجات الثلاث من المجموع الكلي المطلوب لأربعة اختبارات.", explain: "المجموع المطلوب = 85 × 4 = 340. الحالي = 240. الفرق = 100." },
+  { track: "QUANT", category: "أنماط ومنطق", question: "ما العدد المختلف ضمن المجموعة: 16، 25، 36، 48؟", options: ["16", "25", "36", "48"], answer: 3, hint: "اختبر أي الأعداد يمثل مربعاً لعدد صحيح.", explain: "16 و25 و36 مربعات كاملة، بينما 48 ليس مربعاً كاملاً." },
+  { track: "QUANT", category: "احتمالات", question: "عند رمي حجر نرد منتظم مرة واحدة، ما احتمال ظهور عدد أولي؟", options: ["1/6", "1/3", "1/2", "2/3"], answer: 2, hint: "تذكر أن العدد 1 ليس عدداً أولياً.", explain: "الأعداد الأولية على النرد هي 2، 3، 5 (3 من 6 = 1/2)." },
+  { track: "QUANT", category: "هندسة وزوايا", question: "مثلث متطابق الأضلاع محيطه 27 سم. ما طول ضلعه؟", options: ["7 سم", "8 سم", "9 سم", "12 سم"], answer: 2, hint: "أضلاع المثلث المتطابق متساوية في الطول.", explain: "طول الضلع = المحيط ÷ 3 = 27 ÷ 3 = 9 سم." },
+  { track: "QUANT", category: "جبر ومعادلات", question: "إذا كان (أ + ب)² = 100 و أ² + ب² = 64، فما قيمة أ × ب؟", options: ["12", "18", "24", "36"], answer: 1, hint: "فك القوس التربيعي: (أ + ب)² = أ² + ب² + 2أب.", explain: "100 = 64 + 2أب ← 2أب = 36 ← أب = 18." },
+  { track: "QUANT", category: "كمي - نسب ومساحات", question: "مستطيل طوله 12 سم وعرضه 5 سم. ما مساحته؟", options: ["17 سم²", "34 سم²", "50 سم²", "60 سم²"], answer: 3, hint: "مساحة المستطيل = الطول × العرض.", explain: "12 × 5 = 60 سم²." },
+  { track: "QUANT", category: "كمي - سرعة وحركة", question: "قطار يسير بسرعة 120 كم/ساعة. كم دقيقة يحتاج لقطع 60 كم؟", options: ["20 دقيقة", "30 دقيقة", "40 دقيقة", "45 دقيقة"], answer: 1, hint: "المسافة المطلوبة تساوي نصف المسافة المقطوعة في ساعة.", explain: "الزمن = 60 ÷ 120 = 0.5 ساعة = 30 دقيقة." },
+  { track: "QUANT", category: "نسب ومئويات", question: "ما قيمة 15% من 400؟", options: ["45", "50", "60", "75"], answer: 2, hint: "احسب 10% ثم أضف نصفها.", explain: "10% = 40، و5% = 20، المجموع = 60." },
+  { track: "QUANT", category: "منطق واستنتاج", question: "إذا كان أحمد أطول من سالم، وسالم أطول من فهد، فمن الأقصر؟", options: ["أحمد", "سالم", "فهد", "متساوون"], answer: 2, hint: "رتب الأسماء من الأطول إلى الأقصر.", explain: "الترتيب تنازلياً: أحمد > سالم > فهد، فالأقصر هو فهد." },
+  { track: "QUANT", category: "كمي - متوسطات", question: "ما المتوسط الحسابي للأعداد: 10، 14، 18، 22؟", options: ["14", "16", "18", "20"], answer: 1, hint: "في المتتابعة الحسابية، المتوسط يساوي نصف مجموع الأول والأخير.", explain: "(10 + 22) ÷ 2 = 16." },
+  { track: "QUANT", category: "تحليل بيانات", question: "إذا باع متجر 60 قطعة يوم السبت و90 قطعة يوم الأحد، فما نسبة الزيادة؟", options: ["25%", "33%", "50%", "60%"], answer: 2, hint: "نسبة الزيادة = (الفرق ÷ القيمة الأصلية) × 100.", explain: "الفرق = 30، والنسبة = 30 ÷ 60 = 50%." },
+  { track: "QUANT", category: "أنماط ومنطق", question: "ما العدد التالي في المتتابعة: 1، 4، 9، 16، 25، ... ؟", options: ["30", "32", "36", "49"], answer: 2, hint: "انظر إلى مربعات الأعداد الطبيعية المتتالية.", explain: "6² = 36." },
+  { track: "QUANT", category: "احتمالات", question: "صندوق فيه 5 أقلام سوداء و5 أقلام زرقاء. ما احتمال سحب قلم غير أسود؟", options: ["1/4", "1/2", "3/4", "1"], answer: 1, hint: "القلم غير الأسود يعني الأزرق.", explain: "5 من 10 = 1/2." },
+  { track: "QUANT", category: "هندسة وزوايا", question: "مجموع زوايا الشكل الرباعي الداخلة يساوي:", options: ["180°", "270°", "360°", "540°"], answer: 2, hint: "الشكل الرباعي ينقسم إلى مثلثين.", explain: "2 × 180° = 360°." },
+  { track: "QUANT", category: "جبر ومعادلات", question: "إذا كان س² - 9 = 0 و س > 0، فما قيمة س؟", options: ["2", "3", "6", "9"], answer: 1, hint: "خذ الجذر التربيعي الموجب للطرفين.", explain: "س² = 9 ← س = 3." },
+  { track: "QUANT", category: "كمي - نسب ومساحات", question: "محيط مربع 36 سم. ما مساحته؟", options: ["64 سم²", "72 سم²", "81 سم²", "100 سم²"], answer: 2, hint: "اقسم المحيط على 4 لإيجاد طول الضلع أولاً.", explain: "الضلع = 9 سم، المساحة = 9² = 81 سم²." },
+  { track: "QUANT", category: "كمي - سرعة وحركة", question: "عدّاء يقطع 400 متر في 50 ثانية. ما سرعته بالمتر/ثانية؟", options: ["6 م/ث", "7 م/ث", "8 م/ث", "10 م/ث"], answer: 2, hint: "السرعة = المسافة ÷ الزمن.", explain: "400 ÷ 50 = 8 م/ث." },
+  { track: "QUANT", category: "نسب ومئويات", question: "إذا كان 20% من عدد يساوي 30، فما هو العدد؟", options: ["120", "150", "180", "200"], answer: 1, hint: "20% تمثل خُمس العدد.", explain: "العدد = 30 × 5 = 150." },
+  { track: "QUANT", category: "منطق واستنتاج", question: "كل طالب في الصف يملك حاسباً. خالد طالب في الصف. ماذا نستنتج؟", options: ["خالد لا يملك حاسباً", "خالد يملك حاسباً", "خالد يملك حاسبين", "لا يمكن الجزم"], answer: 1, hint: "القياس المنطقي المباشر: ما ينطبق على الكل ينطبق على الجزء.", explain: "خالد يملك حاسباً." },
+  { track: "QUANT", category: "كمي - متوسطات", question: "إذا كان متوسط 4 أعداد هو 15، وأضفنا عدداً خمساً ليصبح المتوسط 16، فما العدد الخامس؟", options: ["16", "18", "20", "24"], answer: 2, hint: "اطرح المجموع القديم من المجموع الجديد.", explain: "المجموع الجديد (80) - القديم (60) = 20." },
+  { track: "QUANT", category: "تحليل بيانات", question: "إذا كانت نسبة الناجحين في مدرسة 80% من أصل 250 طالباً، فكم عدد الراسبين؟", options: ["25", "40", "50", "200"], answer: 2, hint: "نسبة الراسبين هي المتمم لـ 100%.", explain: "20% × 250 = 50 طالباً." },
+  { track: "QUANT", category: "أنماط ومنطق", question: "ما العدد التالي في المتتابعة: 3، 9، 27، 81، ... ؟", options: ["108", "162", "243", "324"], answer: 2, hint: "كل حد يساوي السابق مضروباً في 3.", explain: "81 × 3 = 243." },
+  { track: "QUANT", category: "احتمالات", question: "احتمال وقوع حدث مستحيل يساوي:", options: ["0", "0.5", "1", "-1"], answer: 0, hint: "الاحتمال يقع دائماً بين 0 و 1.", explain: "احتمال الحدث المستحيل = 0." },
+  { track: "QUANT", category: "هندسة وزوايا", question: "زاويتان متكاملتان إحداهما 115°. ما قياس الأخرى؟", options: ["55°", "65°", "75°", "85°"], answer: 1, hint: "مجموع الزاويتين المتكاملتين = 180°.", explain: "180° - 115° = 65°." },
+  { track: "QUANT", category: "جبر ومعادلات", question: "إذا كان 4(س + 2) = 28، فما قيمة س؟", options: ["3", "5", "7", "9"], answer: 1, hint: "اقسم الطرفين على 4 أولاً.", explain: "س + 2 = 7 ← س = 5." },
+  { track: "QUANT", category: "كمي - نسب ومساحات", question: "مثلث قاعدته 10 سم وارتفاعه 6 سم. ما مساحته؟", options: ["16 سم²", "30 سم²", "40 سم²", "60 سم²"], answer: 1, hint: "مساحة المثلث = نصف القاعدة × الارتفاع.", explain: "0.5 × 10 × 6 = 30 سم²." },
+  { track: "QUANT", category: "كمي - سرعة وحركة", question: "إذا انطلقت سيارتان في اتجاهين متعاكسين بسرعتين 70 و80 كم/ساعة، فبعد ساعة كم المسافة بينهما؟", options: ["10 كم", "75 كم", "150 كم", "220 كم"], answer: 2, hint: "في الاتجاهين المتعاكسين نجمع السرعتين.", explain: "70 + 80 = 150 كم." },
+  { track: "QUANT", category: "نسب ومئويات", question: "خصم 30% على جاكيت سعره 300 ريال. كم يصبح السعر بعد الخصم؟", options: ["90 ريال", "180 ريال", "210 ريال", "270 ريال"], answer: 2, hint: "احسب مقدار الخصم ثم اطرحه من السعر الأصلي.", explain: "300 - 90 = 210 ريال." },
+  { track: "QUANT", category: "منطق واستنتاج", question: "أي العبارات التالية تكافئ (إذا أمطرت الأرض فستبتل)؟", options: ["إذا ابتلت الأرض فقد أمطرت", "إذا لم تبتل الأرض فلم تمطر", "إذا لم تمطر الأرض فستبتل", "الأرض لا تبتل أبداً"], answer: 1, hint: "المكافئ المنطقي للعبارة الشرطية هو عكس النقيض.", explain: "إذا لم تبتل الأرض فلم تمطر." },
+  { track: "QUANT", category: "كمي - متوسطات", question: "متوسط 3 أعداد فردية متتالية هو 15. ما أصغر هذه الأعداد؟", options: ["11", "13", "15", "17"], answer: 1, hint: "المتوسط يقع في المنتصف تماماً.", explain: "الأعداد هي 13، 15، 17، وأصغرها 13." },
+  { track: "QUANT", category: "تحليل بيانات", question: "في جدول مبيعات: يناير 40، فبراير 50، مارس 60. ما المتوسط الشهري؟", options: ["45", "50", "55", "60"], answer: 1, hint: "اجمع القيم واقسم على 3.", explain: "150 ÷ 3 = 50." },
+  { track: "QUANT", category: "أنماط ومنطق", question: "ما العدد التالي في المتتابعة: 5، 10، 20، 40، ... ؟", options: ["60", "70", "80", "100"], answer: 2, hint: "كل حد ضعف الحد السابق.", explain: "40 × 2 = 80." },
+  { track: "QUANT", category: "احتمالات", question: "عملة معدنية تُرمى مرة واحدة. ما احتمال ظهور الكتابة؟", options: ["1/4", "1/3", "1/2", "3/4"], answer: 2, hint: "العملة لها وجهان متساويان في الاحتمال.", explain: "1/2." },
+  { track: "QUANT", category: "هندسة وزوايا", question: "زاوية قائمة مقسومة إلى جزأين متساويين. قياس كل جزء:", options: ["30°", "45°", "60°", "90°"], answer: 1, hint: "قياس الزاوية القائمة 90°.", explain: "90° ÷ 2 = 45°." },
+  { track: "QUANT", category: "جبر ومعادلات", question: "إذا كان 2س + 3 = 11، فما قيمة س؟", options: ["3", "4", "5", "6"], answer: 1, hint: "انقل 3 للطرف الآخر بعكس الإشارة.", explain: "2س = 8 ← س = 4." },
+  { track: "QUANT", category: "كمي - نسب ومساحات", question: "مكعب طول حرفه 3 سم. ما حجمه؟", options: ["9 سم³", "18 سم³", "27 سم³", "81 سم³"], answer: 2, hint: "حجم المكعب = طول الحرف تكعيب.", explain: "3 × 3 × 3 = 27 سم³." },
+  { track: "QUANT", category: "كمي - سرعة وحركة", question: "سيارة تسير بسرعة 100 كم/ساعة لمدة 3.5 ساعة. كم المسافة المقطوعة؟", options: ["300 كم", "325 كم", "350 كم", "400 كم"], answer: 2, hint: "المسافة = السرعة × الزمن.", explain: "100 × 3.5 = 350 كم." },
+  { track: "QUANT", category: "نسب ومئويات", question: "ارتفع راتب من 5000 إلى 5500 ريال. ما نسبة الزيادة؟", options: ["5%", "10%", "15%", "20%"], answer: 1, hint: "اقسم مقدار الزيادة على الراتب الأساسي.", explain: "500 ÷ 5000 = 10%." },
+  { track: "QUANT", category: "منطق واستنتاج", question: "إذا كان اليوم الثلاثاء، فبعد 9 أيام سيكون:", options: ["السبت", "الأحد", "الاثنين", "الخميس"], answer: 3, hint: "أيام الأسبوع تتكرر كل 7 أيام.", explain: "9 mod 7 = 2 ← الثلاثاء + يومان = الخميس." },
+  { track: "QUANT", category: "كمي - متوسطات", question: "ما وسيط الأعداد: 3، 7، 9، 12، 20؟", options: ["7", "9", "10", "12"], answer: 1, hint: "الوسيط هو القيمة التي تتوسط البيانات بعد ترتيبها.", explain: "العدد الأوسط هو 9." },
+  { track: "QUANT", category: "تحليل بيانات", question: "إذا كان مجموع 6 أعداد هو 90، فما متوسطها؟", options: ["12", "14", "15", "18"], answer: 2, hint: "المتوسط = المجموع ÷ العدد.", explain: "90 ÷ 6 = 15." },
 
-    if (type === 0) {
-      // جبر ومعادلات
-      const a = randInt(2, 9);
-      const x = randInt(3, 12);
-      const b = randInt(2, 15);
-      const total = a * x + b;
-      const opts = shuffleArray([x, x + 1, Math.max(1, x - 1), x + 3]);
-      generated.push({
-        category: "جبر ومعادلات",
-        question: `إذا كان ${a}س + ${b} = ${total}، فما قيمة س؟`,
-        options: opts.map(String),
-        answer: opts.indexOf(x),
-        explain: `${a}س = ${total - b} ← س = ${x}.`
-      });
-    } else if (type === 1) {
-      // نسب ومئويات
-      const pct = [10, 15, 20, 25, 30][randInt(0, 4)];
-      const base = randInt(2, 10) * 100;
-      const correct = (base * pct) / 100;
-      const opts = shuffleArray([correct, correct + 20, Math.max(5, correct - 15), correct + 40]);
-      generated.push({
-        category: "نسب ومئويات",
-        question: `ما قيمة ${pct}% من ${base}؟`,
-        options: opts.map(String),
-        answer: opts.indexOf(correct),
-        explain: `${base} × (${pct}/100) = ${correct}.`
-      });
-    } else if (type === 2) {
-      // كمي - نسب ومساحات
-      const l = randInt(5, 16);
-      const w = randInt(3, 12);
-      const correct = l * w;
-      const opts = shuffleArray([correct, (l + w) * 2, correct + l, Math.max(6, correct - w)]);
-      generated.push({
-        category: "كمي - نسب ومساحات",
-        question: `مستطيل طوله ${l} سم وعرضه ${w} سم. ما مساحته؟`,
-        options: opts.map(v => `${v} سم²`),
-        answer: opts.indexOf(correct),
-        explain: `المساحة = ${l} × ${w} = ${correct} سم².`
-      });
-    } else if (type === 3) {
-      // كمي - متوسطات
-      const n = randInt(3, 6);
-      const avg = randInt(12, 30);
-      const correct = n * avg;
-      const opts = shuffleArray([correct, correct + avg, correct - avg, n + avg]);
-      generated.push({
-        category: "كمي - متوسطات",
-        question: `المتوسط الحسابي لـ ${n} أعداد هو ${avg}. ما مجموعها؟`,
-        options: opts.map(String),
-        answer: opts.indexOf(correct),
-        explain: `المجموع = ${n} × ${avg} = ${correct}.`
-      });
-    } else if (type === 4) {
-      // كمي - سرعة وحركة
-      const speed = randInt(60, 120);
-      const hours = [1.5, 2, 2.5, 3][randInt(0, 3)];
-      const correct = speed * hours;
-      const opts = shuffleArray([correct, correct + speed, Math.max(30, correct - speed / 2), speed * (hours + 1)]);
-      generated.push({
-        category: "كمي - سرعة وحركة",
-        question: `سيارة تسير بسرعة ${speed} كم/ساعة لمدة ${hours} ساعة. كم المسافة؟`,
-        options: opts.map(v => `${v} كم`),
-        answer: opts.indexOf(correct),
-        explain: `المسافة = ${speed} × ${hours} = ${correct} كم.`
-      });
-    } else if (type === 5) {
-      // أنماط ومنطق (متتابعة حسابية)
-      const start = randInt(2, 15);
-      const step = randInt(3, 9);
-      const seq = [0, 1, 2, 3].map(k => start + k * step);
-      const correct = start + 4 * step;
-      const opts = shuffleArray([correct, correct + step, correct - 1, correct + 2 * step]);
-      generated.push({
-        category: "أنماط ومنطق",
-        question: `ما العدد التالي في المتتابعة: ${seq.join("، ")}، ... ؟`,
-        options: opts.map(String),
-        answer: opts.indexOf(correct),
-        explain: `الزيادة الثابتة +${step} في كل حد.`
-      });
-    } else if (type === 6) {
-      // احتمالات
-      const red = randInt(2, 6);
-      const blue = randInt(2, 6);
-      const total = red + blue;
-      const correctText = `${red}/${total}`;
-      const distractors = [`1/${total}`, `${blue}/${total}`, `${Math.max(1, red - 1)}/${total}`, `1/2`].filter(x => x !== correctText);
-      const opts = shuffleArray([correctText, ...distractors.slice(0, 3)]);
-      generated.push({
-        category: "احتمالات",
-        question: `كيس فيه ${red} كرات حمراء و${blue} كرات زرقاء. ما احتمال سحب حمراء؟`,
-        options: opts,
-        answer: opts.indexOf(correctText),
-        explain: `الاحتمال = عدد الحمراء ÷ المجموع = ${red}/${total}.`
-      });
-    } else if (type === 7) {
-      // هندسة وزوايا (زاويتان متكاملتان)
-      const angle = randInt(40, 130);
-      const correct = 180 - angle;
-      const opts = shuffleArray([correct, 90 - Math.min(angle, 89), correct + 10, Math.max(10, correct - 10)]);
-      generated.push({
-        category: "هندسة وزوايا",
-        question: `زاويتان متكاملتان إحداهما ${angle}°. ما قياس الأخرى؟`,
-        options: opts.map(v => `${v}°`),
-        answer: opts.indexOf(correct),
-        explain: `مجموع المتكاملتين 180°؛ 180 - ${angle} = ${correct}°.`
-      });
-    } else if (type === 8) {
-      // منطق واستنتاج (أيام الأسبوع)
-      const days = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
-      const startIdx = randInt(0, 6);
-      const addDays = randInt(8, 25);
-      const correct = days[(startIdx + addDays) % 7];
-      const opts = shuffleArray([
-        correct,
-        days[(startIdx + addDays + 1) % 7],
-        days[(startIdx + addDays + 2) % 7],
-        days[(startIdx + addDays + 5) % 7]
-      ]);
-      generated.push({
-        category: "منطق واستنتاج",
-        question: `إذا كان اليوم ${days[startIdx]}، فبعد ${addDays} يوماً سيكون؟`,
-        options: opts,
-        answer: opts.indexOf(correct),
-        explain: `باقي قسمة ${addDays} على 7 هو ${addDays % 7}.`
-      });
-    } else {
-      // تحليل بيانات (نسبة زيادة)
-      const oldVal = randInt(4, 9) * 10;
-      const pct = [10, 20, 25, 50][randInt(0, 3)];
-      const newVal = oldVal + (oldVal * pct) / 100;
-      const correctText = `${pct}%`;
-      const distractors = ["10%", "20%", "25%", "50%"].filter(x => x !== correctText);
-      const opts = shuffleArray([correctText, ...distractors.slice(0, 3)]);
-      generated.push({
-        category: "تحليل بيانات",
-        question: `ارتفعت المبيعات من ${oldVal} إلى ${newVal}. ما نسبة الزيادة؟`,
-        options: opts,
-        answer: opts.indexOf(correctText),
-        explain: `الفرق ${newVal - oldVal} ÷ ${oldVal} = ${pct}%.`
-      });
-    }
-  }
-
-  return generated;
-}
+  // القسم اللفظي (18 سؤالاً)
+  { track: "VERBAL", category: "لفظي - تناظر لفظي", question: "طبيب : مستشفى — العلاقة المشابهة هي:", options: ["معلم : مدرسة", "كتاب : ورق", "سيارة : وقود", "نار : رماد"], answer: 0, hint: "العلاقة هي (الشخص ومكان عمله).", explain: "الطبيب يعمل في المستشفى، والمعلم يعمل في المدرسة." },
