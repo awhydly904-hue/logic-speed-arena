@@ -3,28 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Logic & Speed Arena v3 | ساحة القدرات والمنطق</title>
+  <title>Logic & Speed Arena v4 | ساحة القدرات والمنطق</title>
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
   <div class="container">
     <header class="top-bar">
       <div>
-        <h1>ساحة القدرات والمنطق <span class="ver">v3</span></h1>
-        <p class="subtitle">تحدّى الوقت، قِس سرعتك، واكشف نقاط قوتك</p>
+        <h1>ساحة القدرات والمنطق <span class="ver">v4</span></h1>
+        <p class="subtitle">كمي • منطق • لفظي — تحليل نقاط الضعف وسرعة البديهة</p>
       </div>
-      <div class="stats-mini">
-        <span>السؤال: <strong id="q-index">0</strong>/<strong id="q-total">0</strong></span>
-        <span>الوقت: <strong id="timer">0.0s</strong></span>
+
+      <div class="header-right">
+        <div class="icon-tools">
+          <button id="sound-toggle-btn" class="icon-btn" type="button" title="الصوت">🔊</button>
+          <button id="theme-toggle-btn" class="icon-btn" type="button" title="تبديل المظهر">🌙</button>
+        </div>
+        <div class="stats-mini">
+          <span>السؤال: <strong id="q-index">0</strong>/<strong id="q-total">0</strong></span>
+          <span>السلسلة: <strong id="streak-live">0</strong>🔥</span>
+          <span>الوقت: <strong id="timer">0.0s</strong></span>
+        </div>
       </div>
     </header>
 
     <!-- القائمة الرئيسية -->
     <section id="start-screen" class="card">
       <h2>القائمة الرئيسية</h2>
-      <p>اختر طول الجولة، القسم، ونوع المؤقت — مع مولّد معادلات عشوائي وسجل لآخر 5 جولات.</p>
+      <p>اختر المسار، طول الجولة، ونظام الوقت — مع مولّد أسئلة كمية ولفظية وتحليل تلقائي لنقاط الضعف.</p>
 
       <div class="controls-grid">
+        <div class="control-group">
+          <label>المسار التدريبي</label>
+          <div class="mode-picker">
+            <button class="track-btn active" data-track="ALL" type="button">شامل (كمي + لفظي)</button>
+            <button class="track-btn" data-track="QUANT" type="button">كمي ومنطق فقط</button>
+            <button class="track-btn" data-track="VERBAL" type="button">لفظي فقط</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="category-select">تخصيص قسم محدد</label>
+          <select id="category-select" class="select-input">
+            <option value="ALL">كل أقسام المسار المختار</option>
+          </select>
+        </div>
+
         <div class="control-group">
           <label>طول الجولة</label>
           <div class="mode-picker">
@@ -32,13 +56,6 @@
             <button class="mode-btn" data-count="25" type="button">متوسطة (25)</button>
             <button class="mode-btn" data-count="50" type="button">كاملة (50)</button>
           </div>
-        </div>
-
-        <div class="control-group">
-          <label for="category-select">القسم</label>
-          <select id="category-select" class="select-input">
-            <option value="ALL">شامل (كل الأقسام)</option>
-          </select>
         </div>
 
         <div class="control-group">
@@ -52,27 +69,40 @@
         <div class="control-group">
           <label class="toggle-row">
             <input id="include-generated" type="checkbox" checked />
-            <span>دمج أسئلة مولّدة عشوائياً بالمعادلات</span>
+            <span>دمج أسئلة مولّدة عشوائياً (معادلات + لفظي)</span>
           </label>
         </div>
       </div>
 
-      <div class="records-bar">
+      <div class="records-bar three">
         <div class="record-chip">
-          <span>أفضل دقة محفوظة</span>
+          <span>أفضل دقة</span>
           <strong id="best-accuracy-home">-</strong>
         </div>
         <div class="record-chip">
-          <span>أسرع إجابة محفوظة</span>
+          <span>أسرع إجابة</span>
           <strong id="best-time-home">-</strong>
+        </div>
+        <div class="record-chip">
+          <span>أطول سلسلة</span>
+          <strong id="best-streak-home">-</strong>
         </div>
       </div>
 
       <div class="history-box">
-        <h3>آخر 5 جولات</h3>
+        <div class="history-head">
+          <h3>آخر 5 جولات</h3>
+          <div class="io-buttons">
+            <button id="export-csv-btn" class="mini-btn" type="button">تصدير CSV</button>
+            <button id="export-json-btn" class="mini-btn" type="button">تصدير JSON</button>
+            <button id="import-json-btn" class="mini-btn" type="button">استيراد JSON</button>
+            <input id="import-file-input" type="file" accept=".json" class="hidden" />
+          </div>
+        </div>
         <div id="history-list" class="history-list"></div>
       </div>
 
+      <p id="home-status" class="share-status hidden"></p>
       <button id="start-btn" class="btn primary" type="button">ابدأ التحدي</button>
     </section>
 
@@ -88,14 +118,16 @@
       </div>
 
       <h2 id="q-text">نص السؤال يظهر هنا</h2>
+      <div id="hint-box" class="hint-box hidden"></div>
       <div id="options-box" class="options-grid"></div>
       <div id="feedback" class="feedback hidden"></div>
 
       <div class="actions-row">
-        <button id="next-btn" class="btn secondary hidden" type="button">التالي (Enter)</button>
-        <button id="home-from-quiz-btn" class="btn ghost" type="button">العودة إلى القائمة الرئيسية</button>
+        <button id="hint-btn" class="btn secondary" type="button">💡 تلميح (+3s)</button>
+        <button id="next-btn" class="btn primary hidden" type="button">التالي (Enter)</button>
+        <button id="home-from-quiz-btn" class="btn ghost" type="button">القائمة الرئيسية</button>
       </div>
-      <p class="hint-text">اختصار الكيبورد: اضغط 1، 2، 3، أو 4 للإجابة السريعة.</p>
+      <p class="hint-text">اختصارات الكيبورد: 1-4 للإجابة • H للتلميح • Enter للتالي.</p>
     </section>
 
     <!-- بطاقة الأداء النهائية -->
@@ -123,29 +155,37 @@
             <strong id="fastest-val">0.0s</strong>
           </div>
           <div class="metric">
-            <span class="label">أبطأ قسم</span>
-            <strong id="slowest-cat-val">-</strong>
+            <span class="label">أطول سلسلة</span>
+            <strong id="max-streak-val">0</strong>
           </div>
         </div>
 
-        <div class="records-bar compact">
+        <div class="records-bar three compact">
           <div class="record-chip">
-            <span>الرقم القياسي للدقة</span>
+            <span>أفضل دقة</span>
             <strong id="best-accuracy-result">-</strong>
           </div>
           <div class="record-chip">
-            <span>الرقم القياسي للسرعة</span>
+            <span>أسرع إجابة</span>
             <strong id="best-time-result">-</strong>
+          </div>
+          <div class="record-chip">
+            <span>أطول سلسلة</span>
+            <strong id="best-streak-result">-</strong>
           </div>
         </div>
 
-        <div id="breakdown-box" class="breakdown-box"></div>
+        <div class="radar-section">
+          <h4>لوحة تحليل نقاط الضعف (من الأضعف للأقوى)</h4>
+          <div id="breakdown-box" class="breakdown-box"></div>
+        </div>
       </div>
 
       <div class="actions-row">
-        <button id="review-wrong-btn" class="btn secondary hidden" type="button">راجع الأسئلة الغلط فقط</button>
-        <button id="restart-btn" class="btn primary" type="button">العب جولة جديدة</button>
-        <button id="home-from-result-btn" class="btn ghost" type="button">العودة إلى القائمة الرئيسية</button>
+        <button id="train-weakest-btn" class="btn primary hidden" type="button">تدرّب على أضعف قسم</button>
+        <button id="review-wrong-btn" class="btn secondary hidden" type="button">راجع الأسئلة الغلط</button>
+        <button id="restart-btn" class="btn secondary" type="button">جولة جديدة</button>
+        <button id="home-from-result-btn" class="btn ghost" type="button">القائمة الرئيسية</button>
         <button id="share-btn" class="btn secondary" type="button">مشاركة النتيجة</button>
         <button id="reset-records-btn" class="btn ghost" type="button">تصفير الأرقام</button>
       </div>
