@@ -1,7 +1,9 @@
-const STORAGE_KEY = "logic_speed_arena_v5_records";
-const SEEN_KEY = "logic_speed_arena_v5_seen";
-const PREFS_KEY = "logic_speed_arena_v5_prefs";
+const STORAGE_KEY = "logic_speed_arena_v6_records";
+const SEEN_KEY = "logic_speed_arena_v6_seen";
+const HARD_KEY = "logic_speed_arena_v6_hard";
+const PREFS_KEY = "logic_speed_arena_v6_prefs";
 const COUNTDOWN_SECONDS = 30;
+const IDEAL_AVG_SECONDS = 12;
 
 const STATIC_QUESTIONS = [
   // كمي ومنطق
@@ -29,7 +31,15 @@ const STATIC_QUESTIONS = [
   { id: "v12", track: "VERBAL", category: "لفظي - إكمال جمل", question: "لا يُقاس نجاح الإنسان بما يصل إليه من .........، بل بما يتغلب عليه من .........", options: ["قمة - عقبات", "مال - أصدقاء", "راحة - نجاحات", "شهرة - جوائز"], answer: 0, hint: "وازن بين الهدف والتحدي.", explain: "المعنى يستقيم بـ (قمة - عقبات)." },
   { id: "v13", track: "VERBAL", category: "لفظي - إكمال جمل", question: "القراءة للعقل كـ ......... للجسد، كلاهما يمنحه .........", options: ["الرياضة - القوة", "النوم - الكسل", "الدواء - المرض", "التعب - الراحة"], answer: 0, hint: "تشبيه إيجابي.", explain: "الرياضة تمنح الجسد القوة." },
   { id: "v14", track: "VERBAL", category: "لفظي - إكمال جمل", question: "من أراد ......... فعليه بالصبر، فإن العجلة مفتاح .........", options: ["النجاح - الندم", "الفشل - الفوز", "العلم - الجهل", "الراحة - التعب"], answer: 0, hint: "الجزء الثاني يحذر من التسرع.", explain: "النجاح - الندم." },
-  { id: "v15", track: "VERBAL", category: "لفظي - إكمال جمل", question: "الكلمة الطيبة ......... القلوب، وتُزيل ما فيها من .........", options: ["تؤلف - جفاء", "تفرق - محبة", "تغلق - صفاء", "تُضعف - قوة"], answer: 0, hint: "أثر الكلمة الطيبة إيجابي.", explain: "تؤلف - جفاء." }
+  { id: "v15", track: "VERBAL", category: "لفظي - إكمال جمل", question: "الكلمة الطيبة ......... القلوب، وتُزيل ما فيها من .........", options: ["تؤلف - جفاء", "تفرق - محبة", "تغلق - صفاء", "تُضعف - قوة"], answer: 0, hint: "أثر الكلمة الطيبة إيجابي.", explain: "تؤلف - جفاء." },
+
+  // تحصيلي سريع (فيزياء ومنطق علمي)
+  { id: "t1", track: "TAHSILI", category: "تحصيلي - متجهات", question: "محصلة متجهين متعامدين قيمتاهما 3 N و 4 N تساوي:", options: ["1 N", "5 N", "7 N", "12 N"], answer: 1, hint: "استخدم نظرية فيثاغورس.", explain: "√(3² + 4²) = √25 = 5 N." },
+  { id: "t2", track: "TAHSILI", category: "تحصيلي - حركة وتسارع", question: "إذا بدأت سيارة من السكون بتسارع 2 م/ث² لمدة 5 ثوانٍ، فكم سرعتها النهائية؟", options: ["2.5 م/ث", "7 م/ث", "10 م/ث", "25 م/ث"], answer: 2, hint: "Vf = Vi + a·t", explain: "0 + (2 × 5) = 10 م/ث." },
+  { id: "t3", track: "TAHSILI", category: "تحصيلي - قوى واحتكاك", question: "يتجه اتجاه قوة الاحتكاك الحركي دائماً:", options: ["مع اتجاه الحركة", "عمودياً على الحركة", "عكس اتجاه الحركة", "نحو الأعلى"], answer: 2, hint: "الاحتكاك يقاوم الحركة.", explain: "قوة الاحتكاك دائماً تعاكس اتجاه الحركة." },
+  { id: "t4", track: "TAHSILI", category: "تحصيلي - متجهات", question: "أي الكميات التالية كمية قياسية وليست متجهة؟", options: ["السرعة المتجهة", "القوة", "التسارع", "المسافة"], answer: 3, hint: "القياسية تُحدد بالمقدار فقط.", explain: "المسافة ليس لها اتجاه، فهي قياسية." },
+  { id: "t5", track: "TAHSILI", category: "تحصيلي - قوى واحتكاك", question: "إذا كانت القوة العمودية 50 N ومعامل الاحتكاك الحركي 0.2، فما قوة الاحتكاك الحركي؟", options: ["5 N", "10 N", "25 N", "100 N"], answer: 1, hint: "fk = μk × FN", explain: "0.2 × 50 = 10 N." },
+  { id: "t6", track: "TAHSILI", category: "تحصيلي - حركة وتسارع", question: "ميل منحنى (الموقع - الزمن) يمثل:", options: ["التسارع", "المسافة", "السرعة المتجهة", "القوة"], answer: 2, hint: "التغير في الموقع ÷ التغير في الزمن.", explain: "ميل منحنى الموقع-الزمن هو السرعة المتجهة." }
 ];
 
 const VERBAL_EXTRAS = [
@@ -50,45 +60,36 @@ const shuffle = arr => {
   return copy;
 };
 
-function generateFreshQuantQuestions(count = 40) {
+function generateFreshQuantQuestions(count = 36) {
   const list = [];
   for (let i = 0; i < count; i++) {
     const t = i % 9;
     if (t === 0) {
-      const a = rand(2, 9), x = rand(3, 14), b = rand(2, 20);
-      const total = a * x + b;
+      const a = rand(2, 9), x = rand(3, 14), b = rand(2, 20), total = a * x + b;
       const opts = shuffle([x, x + 1, Math.max(1, x - 1), x + 3]);
       list.push({ id: `gen-alg-${i}-${Date.now()}`, track: "QUANT", category: "جبر ومعادلات", question: `إذا كان ${a}س + ${b} = ${total}، فما قيمة س؟`, options: opts.map(String), answer: opts.indexOf(x), hint: `اطرح ${b} من ${total} ثم اقسم على ${a}.`, explain: `${a}س = ${total - b} ← س = ${x}.` });
     } else if (t === 1) {
-      const pct = [5, 10, 15, 20, 25, 30, 40][rand(0, 6)];
-      const base = rand(2, 12) * 100;
-      const ans = (base * pct) / 100;
+      const pct = [5, 10, 15, 20, 25, 30, 40][rand(0, 6)], base = rand(2, 12) * 100, ans = (base * pct) / 100;
       const opts = shuffle([ans, ans + 15, Math.max(5, ans - 10), ans + 30]);
       list.push({ id: `gen-pct-${i}-${Date.now()}`, track: "QUANT", category: "نسب ومئويات", question: `ما قيمة ${pct}% من ${base}؟`, options: opts.map(String), answer: opts.indexOf(ans), hint: `اضرب ${base} في ${pct} ثم اقسم على 100.`, explain: `${base} × (${pct}/100) = ${ans}.` });
     } else if (t === 2) {
-      const l = rand(5, 18), w = rand(3, 14);
-      const ans = l * w;
+      const l = rand(5, 18), w = rand(3, 14), ans = l * w;
       const opts = shuffle([ans, (l + w) * 2, ans + l, Math.max(6, ans - w)]);
       list.push({ id: `gen-area-${i}-${Date.now()}`, track: "QUANT", category: "كمي - نسب ومساحات", question: `مستطيل طوله ${l} سم وعرضه ${w} سم. ما مساحته؟`, options: opts.map(v => `${v} سم²`), answer: opts.indexOf(ans), hint: "المساحة = الطول × العرض.", explain: `${l} × ${w} = ${ans} سم².` });
     } else if (t === 3) {
-      const n = rand(3, 7), avg = rand(12, 35);
-      const ans = n * avg;
+      const n = rand(3, 7), avg = rand(12, 35), ans = n * avg;
       const opts = shuffle([ans, ans + avg, Math.max(5, ans - avg), n + avg]);
       list.push({ id: `gen-avg-${i}-${Date.now()}`, track: "QUANT", category: "كمي - متوسطات", question: `المتوسط الحسابي لـ ${n} أعداد هو ${avg}. ما مجموعها؟`, options: opts.map(String), answer: opts.indexOf(ans), hint: "المجموع = المتوسط × العدد.", explain: `${n} × ${avg} = ${ans}.` });
     } else if (t === 4) {
-      const speed = rand(60, 120), hours = [1.5, 2, 2.5, 3, 3.5][rand(0, 4)];
-      const ans = speed * hours;
+      const speed = rand(60, 120), hours = [1.5, 2, 2.5, 3, 3.5][rand(0, 4)], ans = speed * hours;
       const opts = shuffle([ans, ans + speed, Math.max(30, ans - speed / 2), speed * (hours + 1)]);
       list.push({ id: `gen-spd-${i}-${Date.now()}`, track: "QUANT", category: "كمي - سرعة وحركة", question: `سيارة تسير بسرعة ${speed} كم/ساعة لمدة ${hours} ساعة. كم المسافة المقطوعة؟`, options: opts.map(v => `${v} كم`), answer: opts.indexOf(ans), hint: "المسافة = السرعة × الزمن.", explain: `${speed} × ${hours} = ${ans} كم.` });
     } else if (t === 5) {
-      const start = rand(2, 18), step = rand(3, 11);
-      const seq = [0, 1, 2, 3].map(k => start + k * step);
-      const ans = start + 4 * step;
+      const start = rand(2, 18), step = rand(3, 11), seq = [0, 1, 2, 3].map(k => start + k * step), ans = start + 4 * step;
       const opts = shuffle([ans, ans + step, ans - 1, ans + 2 * step]);
       list.push({ id: `gen-seq-${i}-${Date.now()}`, track: "QUANT", category: "أنماط ومنطق", question: `ما العدد التالي في المتتابعة: ${seq.join("، ")}، ... ؟`, options: opts.map(String), answer: opts.indexOf(ans), hint: "الفرق بين كل حدين ثابت.", explain: `الزيادة الثابتة +${step} ← ${ans}.` });
     } else if (t === 6) {
-      const red = rand(2, 7), blue = rand(2, 7), total = red + blue;
-      const correct = `${red}/${total}`;
+      const red = rand(2, 7), blue = rand(2, 7), total = red + blue, correct = `${red}/${total}`;
       const dist = [`1/${total}`, `${blue}/${total}`, `${Math.max(1, red - 1)}/${total}`, `1/2`].filter(x => x !== correct);
       const opts = shuffle([correct, ...dist.slice(0, 3)]);
       list.push({ id: `gen-prb-${i}-${Date.now()}`, track: "QUANT", category: "احتمالات", question: `كيس فيه ${red} كرات حمراء و${blue} زرقاء. ما احتمال سحب كرة حمراء؟`, options: opts, answer: opts.indexOf(correct), hint: "الاحتمال = الجزء ÷ الكل.", explain: `${red} ÷ ${total} = ${correct}.` });
@@ -98,10 +99,31 @@ function generateFreshQuantQuestions(count = 40) {
       list.push({ id: `gen-geo-${i}-${Date.now()}`, track: "QUANT", category: "هندسة وزوايا", question: `زاويتان متكاملتان إحداهما ${ang}°. ما قياس الأخرى؟`, options: opts.map(v => `${v}°`), answer: opts.indexOf(ans), hint: "مجموع المتكاملتين = 180°.", explain: `180 - ${ang} = ${ans}°.` });
     } else {
       const days = ["السبت", "الأحد", "الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة"];
-      const s = rand(0, 6), add = rand(8, 30);
-      const ans = days[(s + add) % 7];
+      const s = rand(0, 6), add = rand(8, 30), ans = days[(s + add) % 7];
       const opts = shuffle([ans, days[(s + add + 1) % 7], days[(s + add + 2) % 7], days[(s + add + 4) % 7]]);
       list.push({ id: `gen-day-${i}-${Date.now()}`, track: "QUANT", category: "منطق واستنتاج", question: `إذا كان اليوم ${days[s]}، فبعد ${add} يوماً سيكون؟`, options: opts, answer: opts.indexOf(ans), hint: `احسب باقي قسمة ${add} على 7.`, explain: `${add} mod 7 = ${add % 7} ← ${ans}.` });
+    }
+  }
+  return list;
+}
+
+function generateFreshTahsiliQuestions(count = 15) {
+  const list = [];
+  for (let i = 0; i < count; i++) {
+    const t = i % 3;
+    if (t === 0) {
+      const a = rand(2, 6), time = rand(3, 8), vf = a * time;
+      const opts = shuffle([vf, vf + a, Math.max(1, vf - a), a + time]);
+      list.push({ id: `gen-tah-acc-${i}-${Date.now()}`, track: "TAHSILI", category: "تحصيلي - حركة وتسارع", question: `جسم يبدأ من السكون بتسارع ${a} م/ث² لمدة ${time} ثوانٍ. ما سرعته النهائية؟`, options: opts.map(v => `${v} م/ث`), answer: opts.indexOf(vf), hint: "Vf = Vi + a·t", explain: `0 + (${a} × ${time}) = ${vf} م/ث.` });
+    } else if (t === 1) {
+      const mu = [0.2, 0.3, 0.4, 0.5][rand(0, 3)], fn = rand(2, 10) * 10, fk = Number((mu * fn).toFixed(1));
+      const opts = shuffle([fk, fk + 5, Math.max(1, fk - 4), fn]);
+      list.push({ id: `gen-tah-frc-${i}-${Date.now()}`, track: "TAHSILI", category: "تحصيلي - قوى واحتكاك", question: `إذا كانت القوة العمودية ${fn} N ومعامل الاحتكاك الحركي ${mu}، فما قوة الاحتكاك؟`, options: opts.map(v => `${v} N`), answer: opts.indexOf(fk), hint: "fk = μk × FN", explain: `${mu} × ${fn} = ${fk} N.` });
+    } else {
+      const pairs = [[3, 4, 5], [6, 8, 10], [5, 12, 13], [8, 15, 17]];
+      const [x, y, r] = pairs[rand(0, pairs.length - 1)];
+      const opts = shuffle([r, x + y, Math.abs(x - y), r + 2]);
+      list.push({ id: `gen-tah-vec-${i}-${Date.now()}`, track: "TAHSILI", category: "تحصيلي - متجهات", question: `ما محصلة متجهين متعامدين مقدارهما ${x} N و ${y} N؟`, options: opts.map(v => `${v} N`), answer: opts.indexOf(r), hint: "استخدم نظرية فيثاغورس.", explain: `√(${x}² + ${y}²) = ${r} N.` });
     }
   }
   return list;
@@ -110,12 +132,13 @@ function generateFreshQuantQuestions(count = 40) {
 let selectedTrack = "ALL";
 let selectedCount = 10;
 let timerMode = "open";
-let gameMode = "normal"; // "normal" | "sim" | "sudden"
+let gameMode = "normal"; // normal | sim | sudden | hard
 let activeQuestions = [];
 let wrongDetails = [];
 let weakestCategory = null;
 let currentIdx = 0;
 let startTime = 0;
+let simStartTime = 0;
 let hintPenalty = 0;
 let hintUsed = false;
 let currentStreak = 0;
@@ -124,6 +147,7 @@ let timerInterval = null;
 let advanceTimeout = null;
 let results = [];
 let locked = false;
+let lastShareSummary = "";
 
 const $ = id => document.getElementById(id);
 
@@ -134,37 +158,117 @@ function saveSeen(ids) {
   try { localStorage.setItem(SEEN_KEY, JSON.stringify(ids.slice(-30))); } catch {}
 }
 
-function ensureExtraControls() {
+function loadHardMap() {
+  try { return JSON.parse(localStorage.getItem(HARD_KEY)) || {}; } catch { return {}; }
+}
+function saveHardMap(map) {
+  try { localStorage.setItem(HARD_KEY, JSON.stringify(map)); } catch {}
+}
+
+function markHardQuestion(q, isHard) {
+  if (!q || !q.id) return;
+  const map = loadHardMap();
+  if (isHard) {
+    map[q.id] = { q, score: (map[q.id]?.score || 0) + 1 };
+  } else if (map[q.id]) {
+    map[q.id].score -= 1;
+    if (map[q.id].score <= 0) delete map[q.id];
+  }
+  saveHardMap(map);
+}
+
+function loadStore() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (!raw) return { bestAccuracy: null, fastestAnswer: null, bestStreak: null, history: [] };
+    return {
+      bestAccuracy: raw.bestAccuracy ?? null,
+      fastestAnswer: raw.fastestAnswer ?? null,
+      bestStreak: raw.bestStreak ?? null,
+      history: Array.isArray(raw.history) ? raw.history : []
+    };
+  } catch {
+    return { bestAccuracy: null, fastestAnswer: null, bestStreak: null, history: [] };
+  }
+}
+function saveStore(data) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
+}
+
+function ensureV6Controls() {
+  // 1) إضافة زر مسار التحصيلي
+  const trackPicker = document.querySelector(".track-btn")?.parentNode;
+  if (trackPicker && !trackPicker.querySelector('[data-track="TAHSILI"]')) {
+    const btn = document.createElement("button");
+    btn.className = "track-btn";
+    btn.type = "button";
+    btn.dataset.track = "TAHSILI";
+    btn.textContent = "تحصيلي سريع (فيزياء)";
+    trackPicker.appendChild(btn);
+  }
+
+  // 2) إضافة أنماط v6 (محاكاة، السرعة القصوى، الأسئلة الصعبة)
   const startScreen = $("start-screen");
   const startBtn = $("start-btn");
-  if (!startScreen || !startBtn || $("mode-v5-box")) return;
+  if (startScreen && startBtn && !$("mode-v6-box")) {
+    const wrap = document.createElement("div");
+    wrap.id = "mode-v6-box";
+    wrap.className = "control-group";
+    wrap.style.marginTop = "14px";
+    wrap.innerHTML = `
+      <label>نمط الجولة (v6)</label>
+      <div class="mode-picker">
+        <button class="game-mode-btn mode-btn active" data-gmode="normal" type="button">جولة عادية</button>
+        <button class="game-mode-btn mode-btn" data-gmode="sim" type="button">محاكاة القدرات (مؤقت شامل)</button>
+        <button class="game-mode-btn mode-btn" data-gmode="sudden" type="button">السرعة القصوى</button>
+        <button class="game-mode-btn mode-btn" data-gmode="hard" type="button">الأسئلة الصعبة فقط</button>
+      </div>
+    `;
+    startBtn.parentNode.insertBefore(wrap, startBtn);
+  }
 
-  const wrap = document.createElement("div");
-  wrap.id = "mode-v5-box";
-  wrap.className = "control-group";
-  wrap.style.marginTop = "14px";
-  wrap.innerHTML = `
-    <label>نمط الجولة (v5)</label>
-    <div class="mode-picker">
-      <button class="game-mode-btn mode-btn active" data-gmode="normal" type="button">جولة عادية</button>
-      <button class="game-mode-btn mode-btn" data-gmode="sim" type="button">محاكاة القدرات (كمي + لفظي)</button>
-      <button class="game-mode-btn mode-btn" data-gmode="sudden" type="button">السرعة القصوى (خطأ = نهاية)</button>
-    </div>
-  `;
-  startBtn.parentNode.insertBefore(wrap, startBtn);
+  // 3) شريط المؤقت الشامل للمحاكاة داخل شاشة الأسئلة
+  const quizScreen = $("quiz-screen");
+  if (quizScreen && !$("sim-timer-bar")) {
+    const bar = document.createElement("div");
+    bar.id = "sim-timer-bar";
+    bar.className = "hidden";
+    bar.style.cssText = "margin-bottom:10px;padding:8px 12px;border-radius:10px;background:var(--card-soft);border:1px solid var(--border);font-size:.88rem;display:flex;justify-content:space-between;";
+    bar.innerHTML = `<span>الوقت الإجمالي للمحاكاة: <strong id="sim-total-time">0.0s</strong></span><span id="sim-pace-tag">الإيقاع: ممتاز</span>`;
+    quizScreen.insertBefore(bar, quizScreen.firstChild);
+  }
 
-  wrap.querySelectorAll(".game-mode-btn").forEach(btn => {
-    btn.onclick = () => {
-      wrap.querySelectorAll(".game-mode-btn").forEach(b => b.classList.remove("active"));
-      btn.classList.add("active");
-      gameMode = btn.dataset.gmode;
-      savePrefs();
-    };
-  });
+  // 4) أزرار تصدير الأخطاء ونسخ الملخص في شاشة النتائج
+  const resultActions = $("result-screen")?.querySelector(".actions-row");
+  if (resultActions && !$("copy-summary-btn")) {
+    const copyBtn = document.createElement("button");
+    copyBtn.id = "copy-summary-btn";
+    copyBtn.className = "btn secondary";
+    copyBtn.type = "button";
+    copyBtn.textContent = "نسخ ملخص النتيجة";
+    copyBtn.onclick = copySummary;
+    resultActions.appendChild(copyBtn);
+
+    const expErrBtn = document.createElement("button");
+    expErrBtn.id = "export-errors-btn";
+    expErrBtn.className = "btn ghost";
+    expErrBtn.type = "button";
+    expErrBtn.textContent = "تصدير الأخطاء (TXT)";
+    expErrBtn.onclick = exportErrorsTXT;
+    resultActions.appendChild(expErrBtn);
+
+    const expCsvBtn = document.createElement("button");
+    expCsvBtn.id = "export-errors-csv-btn";
+    expCsvBtn.className = "btn ghost";
+    expCsvBtn.type = "button";
+    expCsvBtn.textContent = "تصدير الأخطاء (CSV)";
+    expCsvBtn.onclick = exportErrorsCSV;
+    resultActions.appendChild(expCsvBtn);
+  }
 }
 
 function init() {
-  ensureExtraControls();
+  ensureV6Controls();
 
   try {
     const p = JSON.parse(localStorage.getItem(PREFS_KEY));
@@ -210,6 +314,12 @@ function init() {
 
   document.querySelectorAll(".game-mode-btn").forEach(btn => {
     btn.classList.toggle("active", btn.dataset.gmode === gameMode);
+    btn.onclick = () => {
+      document.querySelectorAll(".game-mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      gameMode = btn.dataset.gmode;
+      savePrefs();
+    };
   });
 
   if ($("start-btn")) $("start-btn").onclick = () => startGame({});
@@ -264,10 +374,11 @@ function populateCategories() {
   });
 }
 
-function pickPrioritized(pool, limit, seen) {
-  const unseen = shuffle(pool.filter(q => !seen.includes(q.id)));
-  const seenItems = shuffle(pool.filter(q => seen.includes(q.id)));
-  return [...unseen, ...seenItems].slice(0, limit);
+function pickPrioritized(pool, limit, seen, hardMap) {
+  const hardItems = shuffle(pool.filter(q => hardMap[q.id]));
+  const unseen = shuffle(pool.filter(q => !hardMap[q.id] && !seen.includes(q.id)));
+  const rest = shuffle(pool.filter(q => !hardMap[q.id] && seen.includes(q.id)));
+  return [...hardItems, ...unseen, ...rest].slice(0, limit);
 }
 
 function startGame({ reviewWrong = false, forceCategory = null }) {
@@ -275,17 +386,25 @@ function startGame({ reviewWrong = false, forceCategory = null }) {
   clearTimeout(advanceTimeout);
 
   const seen = loadSeen();
-  const freshQuant = generateFreshQuantQuestions(45);
+  const hardMap = loadHardMap();
   const allStatic = [...STATIC_QUESTIONS, ...VERBAL_EXTRAS];
+  const freshQuant = generateFreshQuantQuestions(36);
+  const freshTahsili = generateFreshTahsiliQuestions(15);
+  const combinedPool = [...allStatic, ...freshQuant, ...freshTahsili];
 
   if (reviewWrong && wrongDetails.length) {
     activeQuestions = shuffle(wrongDetails.map(w => w.q));
+  } else if (!forceCategory && gameMode === "hard") {
+    const storedHard = Object.values(hardMap).sort((a, b) => b.score - a.score).map(item => item.q);
+    activeQuestions = storedHard.length
+      ? shuffle(storedHard).slice(0, Math.min(selectedCount, storedHard.length))
+      : pickPrioritized(combinedPool, Math.min(selectedCount, combinedPool.length), seen, hardMap);
   } else if (!forceCategory && gameMode === "sim") {
     const half = Math.max(3, Math.floor(selectedCount / 2));
-    const quantPool = [...freshQuant, ...allStatic.filter(q => q.track === "QUANT")];
-    const verbalPool = allStatic.filter(q => q.track === "VERBAL");
-    const qPart = pickPrioritized(quantPool, half, seen).map(q => ({ ...q, category: `محاكاة كمي • ${q.category}` }));
-    const vPart = pickPrioritized(verbalPool, Math.max(3, selectedCount - qPart.length), seen).map(q => ({ ...q, category: `محاكاة لفظي • ${q.category}` }));
+    const qPool = combinedPool.filter(q => q.track === "QUANT");
+    const vPool = combinedPool.filter(q => q.track === "VERBAL");
+    const qPart = pickPrioritized(qPool, half, seen, hardMap).map(q => ({ ...q, category: `محاكاة كمي • ${q.category}` }));
+    const vPart = pickPrioritized(vPool, Math.max(3, selectedCount - qPart.length), seen, hardMap).map(q => ({ ...q, category: `محاكاة لفظي • ${q.category}` }));
     activeQuestions = [...qPart, ...vPart];
   } else {
     const cat = forceCategory || ($("category-select") ? $("category-select").value : "ALL");
@@ -293,27 +412,28 @@ function startGame({ reviewWrong = false, forceCategory = null }) {
       ? (allStatic.find(q => q.category === forceCategory)?.track || "ALL")
       : selectedTrack;
 
-    const pool = [...allStatic, ...freshQuant].filter(q => {
+    const pool = combinedPool.filter(q => {
       const tMatch = effectiveTrack === "ALL" || q.track === effectiveTrack;
       const cMatch = cat === "ALL" || q.category === cat;
       return tMatch && cMatch;
     });
 
     const target = forceCategory ? Math.min(10, pool.length) : Math.min(selectedCount, pool.length);
-    activeQuestions = pickPrioritized(pool, target, seen);
+    activeQuestions = pickPrioritized(pool, target, seen, hardMap);
   }
 
   if (!activeQuestions.length) return;
 
-  const newSeen = [...seen, ...activeQuestions.filter(q => !q.id.startsWith("gen-")).map(q => q.id)];
-  saveSeen(newSeen);
+  saveSeen([...seen, ...activeQuestions.filter(q => !q.id.startsWith("gen-")).map(q => q.id)]);
 
   currentIdx = 0;
   currentStreak = 0;
   maxStreak = 0;
   results = [];
+  simStartTime = performance.now();
   if ($("streak-live")) $("streak-live").textContent = "0";
   if ($("q-total")) $("q-total").textContent = activeQuestions.length;
+  if ($("sim-timer-bar")) $("sim-timer-bar").classList.toggle("hidden", gameMode !== "sim");
 
   $("start-screen").classList.add("hidden");
   $("result-screen").classList.add("hidden");
@@ -351,6 +471,22 @@ function loadQuestion() {
   clearInterval(timerInterval);
   timerInterval = setInterval(() => {
     const elapsed = (performance.now() - startTime) / 1000;
+    if (gameMode === "sim" && $("sim-total-time")) {
+      const totalElapsed = (performance.now() - simStartTime) / 1000;
+      $("sim-total-time").textContent = `${totalElapsed.toFixed(1)}s`;
+      const avgSoFar = totalElapsed / Math.max(1, currentIdx + 1);
+      const paceEl = $("sim-pace-tag");
+      if (paceEl) {
+        if (avgSoFar <= IDEAL_AVG_SECONDS) {
+          paceEl.textContent = "الإيقاع: ممتاز ✅";
+          paceEl.style.color = "var(--accent-2)";
+        } else {
+          paceEl.textContent = "الإيقاع: بطيء — سرّع ⚡";
+          paceEl.style.color = "var(--danger)";
+        }
+      }
+    }
+
     if (timerMode === "countdown") {
       const left = Math.max(0, COUNTDOWN_SECONDS - elapsed);
       $("timer").textContent = `${left.toFixed(1)}s`;
@@ -379,6 +515,10 @@ function handleAnswer(selectedIdx, clickedBtn) {
   const time = Number((((performance.now() - startTime) / 1000) + hintPenalty).toFixed(2));
   const q = activeQuestions[currentIdx];
   const isCorrect = selectedIdx === q.answer;
+
+  // تسجيل السؤال في بنك الأسئلة الصعبة عند الخطأ أو التلميح أو البطء (>15s)
+  const isHard = !isCorrect || hintUsed || time > 15;
+  markHardQuestion(q, isHard);
 
   if (isCorrect) {
     currentStreak++;
@@ -417,6 +557,14 @@ function goNextQuestion() {
   else showResults();
 }
 
+function computeTrackStats(resList, trackName) {
+  const arr = resList.filter(r => r.track === trackName);
+  if (!arr.length) return null;
+  const acc = Math.round((arr.filter(r => r.isCorrect).length / arr.length) * 100);
+  const avg = Number((arr.reduce((s, r) => s + r.time, 0) / arr.length).toFixed(2));
+  return { acc, avg, count: arr.length };
+}
+
 function showResults() {
   $("quiz-screen").classList.add("hidden");
   $("result-screen").classList.remove("hidden");
@@ -438,22 +586,55 @@ function showResults() {
   if (accuracy >= 85 && avgTime <= 7) rank = "S";
   else if (accuracy >= 70) rank = "A";
 
-  const modeLabel = gameMode === "sim" ? " (محاكاة)" : gameMode === "sudden" ? " (السرعة القصوى)" : "";
+  const modeNames = { normal: "جولة عادية", sim: "محاكاة القدرات", sudden: "السرعة القصوى", hard: "الأسئلة الصعبة" };
+  const modeLabel = modeNames[gameMode] || "جولة";
+
   $("rank-badge").textContent = rank;
-  $("summary-line").textContent = `أجبت صح على ${correct} من ${results.length}${modeLabel}`;
+  $("summary-line").textContent = `أجبت صح على ${correct} من ${results.length} (${modeLabel})`;
   $("accuracy-val").textContent = `${accuracy}%`;
   $("avg-time-val").textContent = `${avgTime.toFixed(2)}s`;
   $("fastest-val").textContent = `${fastest.toFixed(2)}s`;
   if ($("max-streak-val")) $("max-streak-val").textContent = maxStreak;
 
-  // ملخص المسارين في المحاكاة
-  let simSummaryHtml = "";
-  if (gameMode === "sim") {
-    const qRes = results.filter(r => r.track === "QUANT");
-    const vRes = results.filter(r => r.track === "VERBAL");
-    const qAcc = qRes.length ? Math.round((qRes.filter(r => r.isCorrect).length / qRes.length) * 100) : 0;
-    const vAcc = vRes.length ? Math.round((vRes.filter(r => r.isCorrect).length / vRes.length) * 100) : 0;
-    simSummaryHtml = `<div class="cat-row"><span>تقدير المحاكاة: كمي ${qAcc}% • لفظي ${vAcc}%</span><strong>${results.length} سؤال</strong></div>`;
+  const qStats = computeTrackStats(results, "QUANT");
+  const vStats = computeTrackStats(results, "VERBAL");
+  const tStats = computeTrackStats(results, "TAHSILI");
+
+  // حفظ السجل لمؤشر التحسن عبر آخر 5 جولات
+  const store = loadStore();
+  const prevHistory = store.history || [];
+  const newEntry = {
+    mode: modeLabel,
+    rank,
+    accuracy,
+    avgTime,
+    maxStreak,
+    qAcc: qStats?.acc ?? null,
+    vAcc: vStats?.acc ?? null,
+    tAcc: tStats?.acc ?? null,
+    date: new Date().toLocaleDateString("ar-SA")
+  };
+  const updatedHistory = [newEntry, ...prevHistory].slice(0, 5);
+  saveStore({
+    bestAccuracy: store.bestAccuracy === null ? accuracy : Math.max(store.bestAccuracy, accuracy),
+    fastestAnswer: store.fastestAnswer === null ? fastest : Math.min(store.fastestAnswer, fastest),
+    bestStreak: store.bestStreak === null ? maxStreak : Math.max(store.bestStreak, maxStreak),
+    history: updatedHistory
+  });
+
+  // مؤشر التقدم حسب المسار
+  let trendHtml = `<div class="cat-row"><span>مؤشر الأداء حسب المسار (هذه الجولة):</span><strong>`;
+  const parts = [];
+  if (qStats) parts.push(`كمي ${qStats.acc}% (${qStats.avg}s)`);
+  if (vStats) parts.push(`لفظي ${vStats.acc}% (${vStats.avg}s)`);
+  if (tStats) parts.push(`تحصيلي ${tStats.acc}% (${tStats.avg}s)`);
+  trendHtml += `${parts.join(" • ") || "-"}</strong></div>`;
+
+  if (prevHistory.length) {
+    const prevAvgAcc = Math.round(prevHistory.reduce((s, h) => s + h.accuracy, 0) / prevHistory.length);
+    const diff = accuracy - prevAvgAcc;
+    const status = diff > 0 ? `تحسّن (+${diff}%) 📈` : diff < 0 ? `تراجع (${diff}%) 📉` : "ثابت (=) ➡️";
+    trendHtml += `<div class="cat-row"><span>مقارنة بمتوسط آخر ${prevHistory.length} جولات (${prevAvgAcc}%)</span><strong>${status}</strong></div>`;
   }
 
   const map = {};
@@ -476,12 +657,12 @@ function showResults() {
     $("train-weakest-btn").textContent = `تدرّب على (${weakestCategory})`;
   }
 
-  let html = simSummaryHtml + sorted.map(s =>
+  let html = trendHtml + sorted.map(s =>
     `<div class="cat-row ${s.acc < 60 ? "weak" : ""}"><span>${s.cat} (${s.right}/${s.count})</span><strong>${s.acc}%</strong></div>`
   ).join("");
 
   if (wrongDetails.length) {
-    html += `<div style="margin-top:12px;font-weight:700;color:var(--danger);">مراجعة سريعة لأخطائك:</div>`;
+    html += `<div style="margin-top:12px;font-weight:700;color:var(--danger);">مراجعة سريعة لأخطائك (${wrongDetails.length}):</div>`;
     html += wrongDetails.map(w => {
       const userAns = w.selectedIdx >= 0 ? w.q.options[w.selectedIdx] : "انتهى الوقت";
       const rightAns = w.q.options[w.q.answer];
@@ -494,13 +675,61 @@ function showResults() {
   }
   $("breakdown-box").innerHTML = html;
 
-  const store = loadStore();
-  saveStore({
-    bestAccuracy: store.bestAccuracy === null ? accuracy : Math.max(store.bestAccuracy, accuracy),
-    fastestAnswer: store.fastestAnswer === null ? fastest : Math.min(store.fastestAnswer, fastest),
-    bestStreak: store.bestStreak === null ? maxStreak : Math.max(store.bestStreak, maxStreak)
-  });
+  lastShareSummary = [
+    `ساحة القدرات والمنطق (v6) — ${modeLabel}`,
+    `المرتبة: ${rank} | الدقة: ${accuracy}% (${correct}/${results.length})`,
+    `المتوسط: ${avgTime}s | أسرع إجابة: ${fastest}s | أطول سلسلة: ${maxStreak}`,
+    parts.length ? parts.join(" • ") : ""
+  ].filter(Boolean).join("\n");
+
   renderRecords();
+}
+
+async function copySummary() {
+  if (!lastShareSummary) return;
+  try {
+    await navigator.clipboard.writeText(lastShareSummary);
+    if ($("share-status")) {
+      $("share-status").textContent = "تم نسخ ملخص النتيجة!";
+      $("share-status").classList.remove("hidden");
+    }
+  } catch {}
+}
+
+function downloadFile(name, content, mime) {
+  const blob = new Blob([content], { type: mime });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = name;
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function exportErrorsTXT() {
+  if (!wrongDetails.length) return;
+  const lines = ["ملخص الأخطاء للمراجعة — ساحة القدرات والمنطق v6", "==========================================", ""];
+  wrongDetails.forEach((w, idx) => {
+    const userAns = w.selectedIdx >= 0 ? w.q.options[w.selectedIdx] : "انتهى الوقت";
+    const rightAns = w.q.options[w.q.answer];
+    lines.push(`${idx + 1}) [${w.category}] ${w.q.question}`);
+    lines.push(`   إجابتك: ${userAns}`);
+    lines.push(`   الصح: ${rightAns}`);
+    lines.push(`   الشرح: ${w.q.explain}`, "");
+  });
+  downloadFile("logic-arena-errors.txt", lines.join("\n"), "text/plain;charset=utf-8;");
+}
+
+function exportErrorsCSV() {
+  if (!wrongDetails.length) return;
+  const rows = ["Category,Question,YourAnswer,CorrectAnswer,Explanation"];
+  wrongDetails.forEach(w => {
+    const userAns = w.selectedIdx >= 0 ? w.q.options[w.selectedIdx] : "انتهى الوقت";
+    const rightAns = w.q.options[w.q.answer];
+    const esc = s => `"${String(s).replace(/"/g, '""')}"`;
+    rows.push([esc(w.category), esc(w.q.question), esc(userAns), esc(rightAns), esc(w.q.explain)].join(","));
+  });
+  downloadFile("logic-arena-errors.csv", "\uFEFF" + rows.join("\n"), "text/csv;charset=utf-8;");
 }
 
 function goHome() {
@@ -512,25 +741,21 @@ function goHome() {
   $("timer").textContent = "0.0s";
 }
 
-function loadStore() {
-  try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { bestAccuracy: null, fastestAnswer: null, bestStreak: null }; }
-  catch { return { bestAccuracy: null, fastestAnswer: null, bestStreak: null }; }
-}
-
-function saveStore(data) {
-  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
-}
-
 function renderRecords() {
   const s = loadStore();
   if ($("best-accuracy-home")) $("best-accuracy-home").textContent = s.bestAccuracy !== null ? `${s.bestAccuracy}%` : "-";
   if ($("best-time-home")) $("best-time-home").textContent = s.fastestAnswer !== null ? `${s.fastestAnswer.toFixed(2)}s` : "-";
   if ($("best-streak-home")) $("best-streak-home").textContent = s.bestStreak !== null ? s.bestStreak : "-";
+
+  const hardCount = Object.keys(loadHardMap()).length;
+  const hardBtn = document.querySelector('[data-gmode="hard"]');
+  if (hardBtn) hardBtn.textContent = `الأسئلة الصعبة فقط (${hardCount})`;
 }
 
 function resetRecords() {
   localStorage.removeItem(STORAGE_KEY);
   localStorage.removeItem(SEEN_KEY);
+  localStorage.removeItem(HARD_KEY);
   renderRecords();
 }
 
