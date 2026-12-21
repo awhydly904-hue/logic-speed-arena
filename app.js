@@ -1,59 +1,352 @@
-const STORAGE_KEY = "logic_speed_arena_records_v4";
-const PREFS_KEY = "logic_speed_arena_prefs_v4";
+const STORAGE_KEY = "logic_speed_arena_clean_v4";
 const COUNTDOWN_SECONDS = 30;
 
 const QUESTIONS = [
-  // الكمي والمنطق (50 سؤالاً)
-  { track: "QUANT", category: "كمي - نسب ومساحات", question: "إذا ضاعفنا طول ضلع مربع مرتين، فبكم مرة تزيد مساحته مقارنة بالمساحة الأصلية؟", options: ["مرتين", "3 مرات", "4 مرات", "8 مرات"], answer: 2, hint: "مساحة المربع = الضلع × الضلع.", explain: "المساحة تتناسب طردياً مع مربع الضلع: (2L)² = 4L²." },
-  { track: "QUANT", category: "أنماط ومنطق", question: "ما العدد التالي في المتتابعة: 2، 6، 12، 20، 30، ... ؟", options: ["36", "40", "42", "48"], answer: 2, hint: "احسب الفرق بين كل حد والحد الذي يليه.", explain: "الزيادات متتالية زوجية: +4، +6، +8، +10، ثم +12 لتصبح 42." },
-  { track: "QUANT", category: "احتمالات", question: "كيس فيه 4 كرات حمراء و6 كرات زرقاء. ما احتمال سحب كرة حمراء عشوائياً؟", options: ["1/5", "2/5", "3/5", "2/3"], answer: 1, hint: "اقسم عدد الكرات الحمراء على مجموع الكرات ثم بسّط الكسر.", explain: "عدد الحمراء 4 من أصل 10 كرات: 4/10 = 2/5." },
-  { track: "QUANT", category: "كمي - سرعة وحركة", question: "سيارة تقطع 180 كم خلال ساعتين. كم تقطع في 45 دقيقة بنفس السرعة؟", options: ["45 كم", "60 كم", "67.5 كم", "90 كم"], answer: 2, hint: "أوجد السرعة في الساعة الواحدة، ثم اضرب في ثلاثة أرباع الساعة.", explain: "السرعة = 90 كم/ساعة. في 45 دقيقة (0.75 ساعة): 90 × 0.75 = 67.5 كم." },
-  { track: "QUANT", category: "منطق واستنتاج", question: "إذا كان كل عدد يقبل القسمة على 6 يقبل القسمة على 3، وعدد ما لا يقبل القسمة على 3، فماذا نستنتج؟", options: ["يقبل القسمة على 6", "لا يقبل القسمة على 6", "عدد زوجي دائماً", "لا يمكن الاستنتاج"], answer: 1, hint: "استخدم قاعدة النفي المعاكس (إذا لم تتحقق النتيجة فلم يتحقق الشرط).", explain: "بالنفي المعاكس: لو كان يقبل على 6 لكان يقبل على 3." },
-  { track: "QUANT", category: "كمي - متوسطات", question: "المتوسط الحسابي لخمسة أعداد هو 24. ما مجموع هذه الأعداد الخمسة؟", options: ["29", "96", "120", "144"], answer: 2, hint: "المجموع = المتوسط × عدد القيم.", explain: "المجموع = 24 × 5 = 120." },
-  { track: "QUANT", category: "نسب ومئويات", question: "سعر سلعة 200 ريال، ثم ارتفع بنسبة 25%، ثم خُفّض بنسبة 20%. ما السعر النهائي؟", options: ["190 ريال", "200 ريال", "210 ريال", "220 ريال"], answer: 1, hint: "التخفيض الثاني يُحسب على السعر الجديد (250) وليس الأصلي.", explain: "بعد الزيادة: 200 × 1.25 = 250. بعد التخفيض: 250 × 0.8 = 200 ريال." },
-  { track: "QUANT", category: "هندسة وزوايا", question: "قياس زاويتين متتامتين بنسبة 2 : 3. ما قياس الزاوية الكبرى؟", options: ["36°", "45°", "54°", "60°"], answer: 2, hint: "مجموع الزاويتين المتتامتين يساوي 90°.", explain: "الجزء الواحد = 90 ÷ 5 = 18°، الكبرى = 3 × 18 = 54°." },
-  { track: "QUANT", category: "جبر ومعادلات", question: "إذا كان 3س + 5 = 26، فما قيمة 2س - 1؟", options: ["11", "13", "14", "15"], answer: 1, hint: "أوجد قيمة س أولاً ثم عوّض في المقدار المطلوب.", explain: "3س = 21 إذن س = 7. بالتعويض: 2(7) - 1 = 13." },
-  { track: "QUANT", category: "تحليل بيانات", question: "معدّل درجات طالب في 3 اختبارات هو 80. كم يجب أن يجيب في الاختبار الرابع ليصبح المعدّل 85؟", options: ["90", "95", "100", "105"], answer: 2, hint: "اطرح مجموع الدرجات الثلاث من المجموع الكلي المطلوب لأربعة اختبارات.", explain: "المجموع المطلوب = 85 × 4 = 340. الحالي = 240. الفرق = 100." },
-  { track: "QUANT", category: "أنماط ومنطق", question: "ما العدد المختلف ضمن المجموعة: 16، 25، 36، 48؟", options: ["16", "25", "36", "48"], answer: 3, hint: "اختبر أي الأعداد يمثل مربعاً لعدد صحيح.", explain: "16 و25 و36 مربعات كاملة، بينما 48 ليس مربعاً كاملاً." },
-  { track: "QUANT", category: "احتمالات", question: "عند رمي حجر نرد منتظم مرة واحدة، ما احتمال ظهور عدد أولي؟", options: ["1/6", "1/3", "1/2", "2/3"], answer: 2, hint: "تذكر أن العدد 1 ليس عدداً أولياً.", explain: "الأعداد الأولية على النرد هي 2، 3، 5 (3 من 6 = 1/2)." },
-  { track: "QUANT", category: "هندسة وزوايا", question: "مثلث متطابق الأضلاع محيطه 27 سم. ما طول ضلعه؟", options: ["7 سم", "8 سم", "9 سم", "12 سم"], answer: 2, hint: "أضلاع المثلث المتطابق متساوية في الطول.", explain: "طول الضلع = المحيط ÷ 3 = 27 ÷ 3 = 9 سم." },
-  { track: "QUANT", category: "جبر ومعادلات", question: "إذا كان (أ + ب)² = 100 و أ² + ب² = 64، فما قيمة أ × ب؟", options: ["12", "18", "24", "36"], answer: 1, hint: "فك القوس التربيعي: (أ + ب)² = أ² + ب² + 2أب.", explain: "100 = 64 + 2أب ← 2أب = 36 ← أب = 18." },
-  { track: "QUANT", category: "كمي - نسب ومساحات", question: "مستطيل طوله 12 سم وعرضه 5 سم. ما مساحته؟", options: ["17 سم²", "34 سم²", "50 سم²", "60 سم²"], answer: 3, hint: "مساحة المستطيل = الطول × العرض.", explain: "12 × 5 = 60 سم²." },
-  { track: "QUANT", category: "كمي - سرعة وحركة", question: "قطار يسير بسرعة 120 كم/ساعة. كم دقيقة يحتاج لقطع 60 كم؟", options: ["20 دقيقة", "30 دقيقة", "40 دقيقة", "45 دقيقة"], answer: 1, hint: "المسافة المطلوبة تساوي نصف المسافة المقطوعة في ساعة.", explain: "الزمن = 60 ÷ 120 = 0.5 ساعة = 30 دقيقة." },
-  { track: "QUANT", category: "نسب ومئويات", question: "ما قيمة 15% من 400؟", options: ["45", "50", "60", "75"], answer: 2, hint: "احسب 10% ثم أضف نصفها.", explain: "10% = 40، و5% = 20، المجموع = 60." },
-  { track: "QUANT", category: "منطق واستنتاج", question: "إذا كان أحمد أطول من سالم، وسالم أطول من فهد، فمن الأقصر؟", options: ["أحمد", "سالم", "فهد", "متساوون"], answer: 2, hint: "رتب الأسماء من الأطول إلى الأقصر.", explain: "الترتيب تنازلياً: أحمد > سالم > فهد، فالأقصر هو فهد." },
-  { track: "QUANT", category: "كمي - متوسطات", question: "ما المتوسط الحسابي للأعداد: 10، 14، 18، 22؟", options: ["14", "16", "18", "20"], answer: 1, hint: "في المتتابعة الحسابية، المتوسط يساوي نصف مجموع الأول والأخير.", explain: "(10 + 22) ÷ 2 = 16." },
-  { track: "QUANT", category: "تحليل بيانات", question: "إذا باع متجر 60 قطعة يوم السبت و90 قطعة يوم الأحد، فما نسبة الزيادة؟", options: ["25%", "33%", "50%", "60%"], answer: 2, hint: "نسبة الزيادة = (الفرق ÷ القيمة الأصلية) × 100.", explain: "الفرق = 30، والنسبة = 30 ÷ 60 = 50%." },
-  { track: "QUANT", category: "أنماط ومنطق", question: "ما العدد التالي في المتتابعة: 1، 4، 9، 16، 25، ... ؟", options: ["30", "32", "36", "49"], answer: 2, hint: "انظر إلى مربعات الأعداد الطبيعية المتتالية.", explain: "6² = 36." },
-  { track: "QUANT", category: "احتمالات", question: "صندوق فيه 5 أقلام سوداء و5 أقلام زرقاء. ما احتمال سحب قلم غير أسود؟", options: ["1/4", "1/2", "3/4", "1"], answer: 1, hint: "القلم غير الأسود يعني الأزرق.", explain: "5 من 10 = 1/2." },
-  { track: "QUANT", category: "هندسة وزوايا", question: "مجموع زوايا الشكل الرباعي الداخلة يساوي:", options: ["180°", "270°", "360°", "540°"], answer: 2, hint: "الشكل الرباعي ينقسم إلى مثلثين.", explain: "2 × 180° = 360°." },
-  { track: "QUANT", category: "جبر ومعادلات", question: "إذا كان س² - 9 = 0 و س > 0، فما قيمة س؟", options: ["2", "3", "6", "9"], answer: 1, hint: "خذ الجذر التربيعي الموجب للطرفين.", explain: "س² = 9 ← س = 3." },
-  { track: "QUANT", category: "كمي - نسب ومساحات", question: "محيط مربع 36 سم. ما مساحته؟", options: ["64 سم²", "72 سم²", "81 سم²", "100 سم²"], answer: 2, hint: "اقسم المحيط على 4 لإيجاد طول الضلع أولاً.", explain: "الضلع = 9 سم، المساحة = 9² = 81 سم²." },
-  { track: "QUANT", category: "كمي - سرعة وحركة", question: "عدّاء يقطع 400 متر في 50 ثانية. ما سرعته بالمتر/ثانية؟", options: ["6 م/ث", "7 م/ث", "8 م/ث", "10 م/ث"], answer: 2, hint: "السرعة = المسافة ÷ الزمن.", explain: "400 ÷ 50 = 8 م/ث." },
-  { track: "QUANT", category: "نسب ومئويات", question: "إذا كان 20% من عدد يساوي 30، فما هو العدد؟", options: ["120", "150", "180", "200"], answer: 1, hint: "20% تمثل خُمس العدد.", explain: "العدد = 30 × 5 = 150." },
-  { track: "QUANT", category: "منطق واستنتاج", question: "كل طالب في الصف يملك حاسباً. خالد طالب في الصف. ماذا نستنتج؟", options: ["خالد لا يملك حاسباً", "خالد يملك حاسباً", "خالد يملك حاسبين", "لا يمكن الجزم"], answer: 1, hint: "القياس المنطقي المباشر: ما ينطبق على الكل ينطبق على الجزء.", explain: "خالد يملك حاسباً." },
-  { track: "QUANT", category: "كمي - متوسطات", question: "إذا كان متوسط 4 أعداد هو 15، وأضفنا عدداً خمساً ليصبح المتوسط 16، فما العدد الخامس؟", options: ["16", "18", "20", "24"], answer: 2, hint: "اطرح المجموع القديم من المجموع الجديد.", explain: "المجموع الجديد (80) - القديم (60) = 20." },
-  { track: "QUANT", category: "تحليل بيانات", question: "إذا كانت نسبة الناجحين في مدرسة 80% من أصل 250 طالباً، فكم عدد الراسبين؟", options: ["25", "40", "50", "200"], answer: 2, hint: "نسبة الراسبين هي المتمم لـ 100%.", explain: "20% × 250 = 50 طالباً." },
-  { track: "QUANT", category: "أنماط ومنطق", question: "ما العدد التالي في المتتابعة: 3، 9، 27، 81، ... ؟", options: ["108", "162", "243", "324"], answer: 2, hint: "كل حد يساوي السابق مضروباً في 3.", explain: "81 × 3 = 243." },
-  { track: "QUANT", category: "احتمالات", question: "احتمال وقوع حدث مستحيل يساوي:", options: ["0", "0.5", "1", "-1"], answer: 0, hint: "الاحتمال يقع دائماً بين 0 و 1.", explain: "احتمال الحدث المستحيل = 0." },
-  { track: "QUANT", category: "هندسة وزوايا", question: "زاويتان متكاملتان إحداهما 115°. ما قياس الأخرى؟", options: ["55°", "65°", "75°", "85°"], answer: 1, hint: "مجموع الزاويتين المتكاملتين = 180°.", explain: "180° - 115° = 65°." },
-  { track: "QUANT", category: "جبر ومعادلات", question: "إذا كان 4(س + 2) = 28، فما قيمة س؟", options: ["3", "5", "7", "9"], answer: 1, hint: "اقسم الطرفين على 4 أولاً.", explain: "س + 2 = 7 ← س = 5." },
-  { track: "QUANT", category: "كمي - نسب ومساحات", question: "مثلث قاعدته 10 سم وارتفاعه 6 سم. ما مساحته؟", options: ["16 سم²", "30 سم²", "40 سم²", "60 سم²"], answer: 1, hint: "مساحة المثلث = نصف القاعدة × الارتفاع.", explain: "0.5 × 10 × 6 = 30 سم²." },
-  { track: "QUANT", category: "كمي - سرعة وحركة", question: "إذا انطلقت سيارتان في اتجاهين متعاكسين بسرعتين 70 و80 كم/ساعة، فبعد ساعة كم المسافة بينهما؟", options: ["10 كم", "75 كم", "150 كم", "220 كم"], answer: 2, hint: "في الاتجاهين المتعاكسين نجمع السرعتين.", explain: "70 + 80 = 150 كم." },
-  { track: "QUANT", category: "نسب ومئويات", question: "خصم 30% على جاكيت سعره 300 ريال. كم يصبح السعر بعد الخصم؟", options: ["90 ريال", "180 ريال", "210 ريال", "270 ريال"], answer: 2, hint: "احسب مقدار الخصم ثم اطرحه من السعر الأصلي.", explain: "300 - 90 = 210 ريال." },
-  { track: "QUANT", category: "منطق واستنتاج", question: "أي العبارات التالية تكافئ (إذا أمطرت الأرض فستبتل)؟", options: ["إذا ابتلت الأرض فقد أمطرت", "إذا لم تبتل الأرض فلم تمطر", "إذا لم تمطر الأرض فستبتل", "الأرض لا تبتل أبداً"], answer: 1, hint: "المكافئ المنطقي للعبارة الشرطية هو عكس النقيض.", explain: "إذا لم تبتل الأرض فلم تمطر." },
-  { track: "QUANT", category: "كمي - متوسطات", question: "متوسط 3 أعداد فردية متتالية هو 15. ما أصغر هذه الأعداد؟", options: ["11", "13", "15", "17"], answer: 1, hint: "المتوسط يقع في المنتصف تماماً.", explain: "الأعداد هي 13، 15، 17، وأصغرها 13." },
-  { track: "QUANT", category: "تحليل بيانات", question: "في جدول مبيعات: يناير 40، فبراير 50، مارس 60. ما المتوسط الشهري؟", options: ["45", "50", "55", "60"], answer: 1, hint: "اجمع القيم واقسم على 3.", explain: "150 ÷ 3 = 50." },
-  { track: "QUANT", category: "أنماط ومنطق", question: "ما العدد التالي في المتتابعة: 5، 10، 20، 40، ... ؟", options: ["60", "70", "80", "100"], answer: 2, hint: "كل حد ضعف الحد السابق.", explain: "40 × 2 = 80." },
-  { track: "QUANT", category: "احتمالات", question: "عملة معدنية تُرمى مرة واحدة. ما احتمال ظهور الكتابة؟", options: ["1/4", "1/3", "1/2", "3/4"], answer: 2, hint: "العملة لها وجهان متساويان في الاحتمال.", explain: "1/2." },
-  { track: "QUANT", category: "هندسة وزوايا", question: "زاوية قائمة مقسومة إلى جزأين متساويين. قياس كل جزء:", options: ["30°", "45°", "60°", "90°"], answer: 1, hint: "قياس الزاوية القائمة 90°.", explain: "90° ÷ 2 = 45°." },
-  { track: "QUANT", category: "جبر ومعادلات", question: "إذا كان 2س + 3 = 11، فما قيمة س؟", options: ["3", "4", "5", "6"], answer: 1, hint: "انقل 3 للطرف الآخر بعكس الإشارة.", explain: "2س = 8 ← س = 4." },
-  { track: "QUANT", category: "كمي - نسب ومساحات", question: "مكعب طول حرفه 3 سم. ما حجمه؟", options: ["9 سم³", "18 سم³", "27 سم³", "81 سم³"], answer: 2, hint: "حجم المكعب = طول الحرف تكعيب.", explain: "3 × 3 × 3 = 27 سم³." },
-  { track: "QUANT", category: "كمي - سرعة وحركة", question: "سيارة تسير بسرعة 100 كم/ساعة لمدة 3.5 ساعة. كم المسافة المقطوعة؟", options: ["300 كم", "325 كم", "350 كم", "400 كم"], answer: 2, hint: "المسافة = السرعة × الزمن.", explain: "100 × 3.5 = 350 كم." },
-  { track: "QUANT", category: "نسب ومئويات", question: "ارتفع راتب من 5000 إلى 5500 ريال. ما نسبة الزيادة؟", options: ["5%", "10%", "15%", "20%"], answer: 1, hint: "اقسم مقدار الزيادة على الراتب الأساسي.", explain: "500 ÷ 5000 = 10%." },
-  { track: "QUANT", category: "منطق واستنتاج", question: "إذا كان اليوم الثلاثاء، فبعد 9 أيام سيكون:", options: ["السبت", "الأحد", "الاثنين", "الخميس"], answer: 3, hint: "أيام الأسبوع تتكرر كل 7 أيام.", explain: "9 mod 7 = 2 ← الثلاثاء + يومان = الخميس." },
-  { track: "QUANT", category: "كمي - متوسطات", question: "ما وسيط الأعداد: 3، 7، 9، 12، 20؟", options: ["7", "9", "10", "12"], answer: 1, hint: "الوسيط هو القيمة التي تتوسط البيانات بعد ترتيبها.", explain: "العدد الأوسط هو 9." },
-  { track: "QUANT", category: "تحليل بيانات", question: "إذا كان مجموع 6 أعداد هو 90، فما متوسطها؟", options: ["12", "14", "15", "18"], answer: 2, hint: "المتوسط = المجموع ÷ العدد.", explain: "90 ÷ 6 = 15." },
+  // كمي ومنطق
+  { track: "QUANT", category: "كمي - نسب ومساحات", question: "إذا ضاعفنا طول ضلع مربع مرتين، فبكم مرة تزيد مساحته؟", options: ["مرتين", "3 مرات", "4 مرات", "8 مرات"], answer: 2, hint: "مساحة المربع = الضلع × الضلع.", explain: "(2L)² = 4L²." },
+  { track: "QUANT", category: "أنماط ومنطق", question: "ما العدد التالي في المتتابعة: 2، 6، 12، 20، 30، ... ؟", options: ["36", "40", "42", "48"], answer: 2, hint: "الفرق يزيد بمقدار 2 كل مرة.", explain: "الزيادات: +4، +6، +8، +10، ثم +12 = 42." },
+  { track: "QUANT", category: "احتمالات", question: "كيس فيه 4 كرات حمراء و6 زرقاء. ما احتمال سحب حمراء؟", options: ["1/5", "2/5", "3/5", "2/3"], answer: 1, hint: "اقسم الحمراء على المجموع الكلي.", explain: "4/10 = 2/5." },
+  { track: "QUANT", category: "كمي - سرعة وحركة", question: "سيارة تقطع 180 كم في ساعتين. كم تقطع في 45 دقيقة؟", options: ["45 كم", "60 كم", "67.5 كم", "90 كم"], answer: 2, hint: "السرعة = 90 كم/ساعة.", explain: "90 × 0.75 = 67.5 كم." },
+  { track: "QUANT", category: "كمي - متوسطات", question: "المتوسط الحسابي لـ 5 أعداد هو 24. ما مجموعها؟", options: ["29", "96", "120", "144"], answer: 2, hint: "المجموع = المتوسط × العدد.", explain: "24 × 5 = 120." },
+  { track: "QUANT", category: "نسب ومئويات", question: "ما قيمة 15% من 400؟", options: ["45", "50", "60", "75"], answer: 2, hint: "10% = 40، ثم أضف نصفها.", explain: "40 + 20 = 60." },
+  { track: "QUANT", category: "هندسة وزوايا", question: "زاويتان متكاملتان إحداهما 115°. ما قياس الأخرى؟", options: ["55°", "65°", "75°", "85°"], answer: 1, hint: "مجموع المتكاملتين = 180°.", explain: "180 - 115 = 65°." },
+  { track: "QUANT", category: "جبر ومعادلات", question: "إذا كان 3س + 5 = 26، فما قيمة 2س - 1؟", options: ["11", "13", "14", "15"], answer: 1, hint: "أوجد س أولاً.", explain: "3س = 21 ← س = 7 ← 2(7)-1 = 13." },
+  { track: "QUANT", category: "منطق واستنتاج", question: "إذا كان اليوم الثلاثاء، فبعد 9 أيام سيكون:", options: ["السبت", "الأحد", "الاثنين", "الخميس"], answer: 3, hint: "باقي قسمة 9 على 7 هو 2.", explain: "الثلاثاء + يومان = الخميس." },
+  { track: "QUANT", category: "تحليل بيانات", question: "باع متجر 60 قطعة السبت و90 الأحد. ما نسبة الزيادة؟", options: ["25%", "33%", "50%", "60%"], answer: 2, hint: "الفرق ÷ القيمة الأصلية.", explain: "30 ÷ 60 = 50%." },
 
-  // القسم اللفظي (18 سؤالاً)
-  { track: "VERBAL", category: "لفظي - تناظر لفظي", question: "طبيب : مستشفى — العلاقة المشابهة هي:", options: ["معلم : مدرسة", "كتاب : ورق", "سيارة : وقود", "نار : رماد"], answer: 0, hint: "العلاقة هي (الشخص ومكان عمله).", explain: "الطبيب يعمل في المستشفى، والمعلم يعمل في المدرسة." },
+  // لفظي
+  { track: "VERBAL", category: "لفظي - تناظر لفظي", question: "طبيب : مستشفى — العلاقة المشابهة هي:", options: ["معلم : مدرسة", "كتاب : ورق", "سيارة : وقود", "نار : رماد"], answer: 0, hint: "الشخص ومكان عمله.", explain: "المعلم يعمل في المدرسة." },
+  { track: "VERBAL", category: "لفظي - تناظر لفظي", question: "غصن : شجرة — العلاقة المشابهة هي:", options: ["غرفة : منزل", "ماء : عطش", "ليل : نهار", "قلم : كتابة"], answer: 0, hint: "جزء من كل.", explain: "الغرفة جزء من المنزل." },
+  { track: "VERBAL", category: "لفظي - ترادف وتضاد", question: "ما مرادف كلمة (وجل)؟", options: ["خوف", "فرح", "غضب", "طمأنينة"], answer: 0, hint: "شعور بالرهبة.", explain: "الوجل هو الخوف." },
+  { track: "VERBAL", category: "لفظي - ترادف وتضاد", question: "ما ضد كلمة (إيثار)؟", options: ["أنانية", "تعاون", "سخاء", "وفاء"], answer: 0, hint: "الإيثار تفضيل الغير.", explain: "الضد هو الأنانية." },
+  { track: "VERBAL", category: "لفظي - إكمال جمل", question: "القراءة للعقل كـ ......... للجسد، كلاهما يمنحه .........", options: ["الرياضة - القوة", "النوم - الكسل", "الدواء - المرض", "التعب - الراحة"], answer: 0, hint: "تشبيه إيجابي.", explain: "الرياضة تمنح الجسد القوة." },
+  { track: "VERBAL", category: "لفظي - إكمال جمل", question: "من أراد ......... فعليه بالصبر، فإن العجلة مفتاح .........", options: ["النجاح - الندم", "الفشل - الفوز", "العلم - الجهل", "الراحة - التعب"], answer: 0, hint: "الجزء الثاني يحذر من التسرع.", explain: "النجاح - الندم." }
+];
+
+// متغيرات الحالة
+let selectedTrack = "ALL";
+let selectedCount = 10;
+let timerMode = "open";
+let activeQuestions = [];
+let wrongQuestionsPool = [];
+let weakestCategory = null;
+let currentIdx = 0;
+let startTime = 0;
+let hintPenalty = 0;
+let hintUsed = false;
+let currentStreak = 0;
+let maxStreak = 0;
+let timerInterval = null;
+let advanceTimeout = null;
+let results = [];
+let locked = false;
+
+// عناصر الصفحة
+const $ = id => document.getElementById(id);
+
+function init() {
+  // ربط أزرار المسار
+  document.querySelectorAll(".track-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".track-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedTrack = btn.dataset.track;
+      populateCategories();
+    };
+  });
+
+  // ربط أزرار طول الجولة
+  document.querySelectorAll(".mode-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      selectedCount = Number(btn.dataset.count);
+      if ($("q-total")) $("q-total").textContent = selectedCount;
+    };
+  });
+
+  // ربط أزرار المؤقت
+  document.querySelectorAll(".timer-mode-btn").forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll(".timer-mode-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      timerMode = btn.dataset.mode;
+    };
+  });
+
+  // الأزرار الرئيسية
+  if ($("start-btn")) $("start-btn").onclick = () => startGame({});
+  if ($("restart-btn")) $("restart-btn").onclick = () => startGame({});
+  if ($("review-wrong-btn")) $("review-wrong-btn").onclick = () => startGame({ reviewWrong: true });
+  if ($("train-weakest-btn")) $("train-weakest-btn").onclick = () => weakestCategory && startGame({ forceCategory: weakestCategory });
+  if ($("hint-btn")) $("hint-btn").onclick = revealHint;
+  if ($("next-btn")) $("next-btn").onclick = goNextQuestion;
+  if ($("home-from-quiz-btn")) $("home-from-quiz-btn").onclick = goHome;
+  if ($("home-from-result-btn")) $("home-from-result-btn").onclick = goHome;
+  if ($("reset-records-btn")) $("reset-records-btn").onclick = resetRecords;
+
+  // الثيم الليلي / النهاري
+  if ($("theme-toggle-btn")) {
+    $("theme-toggle-btn").onclick = () => {
+      document.body.classList.toggle("light-theme");
+      $("theme-toggle-btn").textContent = document.body.classList.contains("light-theme") ? "☀️" : "🌙";
+    };
+  }
+
+  // اختصارات الكيبورد
+  document.addEventListener("keydown", e => {
+    if ($("quiz-screen").classList.contains("hidden")) return;
+    if (!locked && ["1", "2", "3", "4"].includes(e.key)) {
+      const btn = $("options-box").querySelectorAll(".option-btn")[Number(e.key) - 1];
+      if (btn) btn.click();
+    } else if (locked && e.key === "Enter") {
+      goNextQuestion();
+    }
+  });
+
+  populateCategories();
+  renderRecords();
+}
+
+function populateCategories() {
+  const select = $("category-select");
+  if (!select) return;
+  select.innerHTML = `<option value="ALL">كل أقسام المسار المختار</option>`;
+  const filtered = QUESTIONS.filter(q => selectedTrack === "ALL" || q.track === selectedTrack);
+  const cats = [...new Set(filtered.map(q => q.category))];
+  cats.forEach(cat => {
+    const count = filtered.filter(q => q.category === cat).length;
+    const opt = document.createElement("option");
+    opt.value = cat;
+    opt.textContent = `${cat} (${count})`;
+    select.appendChild(opt);
+  });
+}
+
+function shuffle(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+function startGame({ reviewWrong = false, forceCategory = null }) {
+  clearInterval(timerInterval);
+  clearTimeout(advanceTimeout);
+
+  if (reviewWrong && wrongQuestionsPool.length) {
+    activeQuestions = shuffle(wrongQuestionsPool);
+  } else {
+    const cat = forceCategory || ($("category-select") ? $("category-select").value : "ALL");
+    let pool = QUESTIONS.filter(q => {
+      const tMatch = forceCategory ? true : (selectedTrack === "ALL" || q.track === selectedTrack);
+      const cMatch = cat === "ALL" || q.category === cat;
+      return tMatch && cMatch;
+    });
+    activeQuestions = shuffle(pool).slice(0, Math.min(selectedCount, pool.length));
+  }
+
+  if (!activeQuestions.length) return;
+
+  currentIdx = 0;
+  currentStreak = 0;
+  maxStreak = 0;
+  results = [];
+  if ($("streak-live")) $("streak-live").textContent = "0";
+  if ($("q-total")) $("q-total").textContent = activeQuestions.length;
+
+  $("start-screen").classList.add("hidden");
+  $("result-screen").classList.add("hidden");
+  $("quiz-screen").classList.remove("hidden");
+  loadQuestion();
+}
+
+function loadQuestion() {
+  locked = false;
+  hintUsed = false;
+  hintPenalty = 0;
+  if ($("hint-btn")) $("hint-btn").disabled = false;
+  if ($("hint-box")) $("hint-box").classList.add("hidden");
+  if ($("next-btn")) $("next-btn").classList.add("hidden");
+  if ($("feedback")) $("feedback").classList.add("hidden");
+
+  const q = activeQuestions[currentIdx];
+  $("q-index").textContent = currentIdx + 1;
+  if ($("progress-bar")) $("progress-bar").style.width = `${(currentIdx / activeQuestions.length) * 100}%`;
+  $("q-category").textContent = q.category;
+  $("q-text").textContent = q.question;
+
+  const box = $("options-box");
+  box.innerHTML = "";
+  q.options.forEach((opt, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "option-btn";
+    btn.type = "button";
+    btn.textContent = `${idx + 1}. ${opt}`;
+    btn.onclick = () => handleAnswer(idx, btn);
+    box.appendChild(btn);
+  });
+
+  startTime = performance.now();
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => {
+    const elapsed = (performance.now() - startTime) / 1000;
+    if (timerMode === "countdown") {
+      const left = Math.max(0, COUNTDOWN_SECONDS - elapsed);
+      $("timer").textContent = `${left.toFixed(1)}s`;
+      if (left <= 0 && !locked) handleAnswer(-1, null);
+    } else {
+      $("timer").textContent = `${(elapsed + hintPenalty).toFixed(1)}s`;
+    }
+  }, 100);
+}
+
+function revealHint() {
+  if (locked || hintUsed) return;
+  hintUsed = true;
+  hintPenalty = 3;
+  $("hint-btn").disabled = true;
+  const q = activeQuestions[currentIdx];
+  $("hint-box").textContent = `💡 تلميح: ${q.hint}`;
+  $("hint-box").classList.remove("hidden");
+}
+
+function handleAnswer(selectedIdx, clickedBtn) {
+  if (locked) return;
+  locked = true;
+  clearInterval(timerInterval);
+
+  const time = Number((((performance.now() - startTime) / 1000) + hintPenalty).toFixed(2));
+  const q = activeQuestions[currentIdx];
+  const isCorrect = selectedIdx === q.answer;
+
+  if (isCorrect) {
+    currentStreak++;
+    if (currentStreak > maxStreak) maxStreak = currentStreak;
+  } else {
+    currentStreak = 0;
+  }
+  if ($("streak-live")) $("streak-live").textContent = currentStreak;
+
+  $("options-box").querySelectorAll(".option-btn").forEach((b, i) => {
+    b.disabled = true;
+    if (i === q.answer) b.classList.add("correct");
+  });
+  if (clickedBtn && !isCorrect) clickedBtn.classList.add("wrong");
+
+  results.push({ q, category: q.category, isCorrect, time });
+
+  $("feedback").innerHTML = `${isCorrect ? "✅ إجابة صحيحة!" : "❌ إجابة خاطئة"} (${time}s)<br>${q.explain}`;
+  $("feedback").classList.remove("hidden");
+  $("next-btn").classList.remove("hidden");
+
+  advanceTimeout = setTimeout(goNextQuestion, 1800);
+}
+
+function goNextQuestion() {
+  clearTimeout(advanceTimeout);
+  currentIdx++;
+  if (currentIdx < activeQuestions.length) loadQuestion();
+  else showResults();
+}
+
+function showResults() {
+  $("quiz-screen").classList.add("hidden");
+  $("result-screen").classList.remove("hidden");
+  $("timer").textContent = "0.0s";
+
+  wrongQuestionsPool = results.filter(r => !r.isCorrect).map(r => r.q);
+  if ($("review-wrong-btn")) {
+    $("review-wrong-btn").classList.toggle("hidden", wrongQuestionsPool.length === 0);
+  }
+
+  const correct = results.filter(r => r.isCorrect).length;
+  const accuracy = Math.round((correct / results.length) * 100);
+  const times = results.map(r => r.time);
+  const avgTime = Number((times.reduce((a, b) => a + b, 0) / times.length).toFixed(2));
+  const fastest = Math.min(...times);
+
+  let rank = "B";
+  if (accuracy >= 85 && avgTime <= 7) rank = "S";
+  else if (accuracy >= 70) rank = "A";
+
+  $("rank-badge").textContent = rank;
+  $("summary-line").textContent = `أجبت صح على ${correct} من ${results.length}`;
+  $("accuracy-val").textContent = `${accuracy}%`;
+  $("avg-time-val").textContent = `${avgTime.toFixed(2)}s`;
+  $("fastest-val").textContent = `${fastest.toFixed(2)}s`;
+  if ($("max-streak-val")) $("max-streak-val").textContent = maxStreak;
+
+  // تحليل الأقسام
+  const map = {};
+  results.forEach(r => {
+    if (!map[r.category]) map[r.category] = { right: 0, count: 0, total: 0 };
+    map[r.category].count++;
+    map[r.category].total += r.time;
+    if (r.isCorrect) map[r.category].right++;
+  });
+
+  const sorted = Object.entries(map).map(([cat, d]) => ({
+    cat,
+    acc: Math.round((d.right / d.count) * 100),
+    avg: d.total / d.count,
+    right: d.right,
+    count: d.count
+  })).sort((a, b) => a.acc - b.acc);
+
+  weakestCategory = sorted.length ? sorted[0].cat : null;
+  if ($("train-weakest-btn") && weakestCategory) {
+    $("train-weakest-btn").classList.remove("hidden");
+    $("train-weakest-btn").textContent = `تدرّب على (${weakestCategory})`;
+  }
+
+  $("breakdown-box").innerHTML = sorted.map(s =>
+    `<div class="cat-row ${s.acc < 60 ? "weak" : ""}"><span>${s.cat} (${s.right}/${s.count})</span><strong>${s.acc}%</strong></div>`
+  ).join("");
+
+  // حفظ الرقم القياسي
+  const store = loadStore();
+  saveStore({
+    bestAccuracy: store.bestAccuracy === null ? accuracy : Math.max(store.bestAccuracy, accuracy),
+    fastestAnswer: store.fastestAnswer === null ? fastest : Math.min(store.fastestAnswer, fastest),
+    bestStreak: store.bestStreak === null ? maxStreak : Math.max(store.bestStreak, maxStreak)
+  });
+  renderRecords();
+}
+
+function goHome() {
+  clearInterval(timerInterval);
+  clearTimeout(advanceTimeout);
+  $("quiz-screen").classList.add("hidden");
+  $("result-screen").classList.add("hidden");
+  $("start-screen").classList.remove("hidden");
+  $("timer").textContent = "0.0s";
+}
+
+function loadStore() {
+  try {
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || { bestAccuracy: null, fastestAnswer: null, bestStreak: null };
+  } catch {
+    return { bestAccuracy: null, fastestAnswer: null, bestStreak: null };
+  }
+}
+
+function saveStore(data) {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(data)); } catch {}
+}
+
+function renderRecords() {
+  const s = loadStore();
+  if ($("best-accuracy-home")) $("best-accuracy-home").textContent = s.bestAccuracy !== null ? `${s.bestAccuracy}%` : "-";
+  if ($("best-time-home")) $("best-time-home").textContent = s.fastestAnswer !== null ? `${s.fastestAnswer.toFixed(2)}s` : "-";
+  if ($("best-streak-home")) $("best-streak-home").textContent = s.bestStreak !== null ? s.bestStreak : "-";
+}
+
+function resetRecords() {
+  localStorage.removeItem(STORAGE_KEY);
+  renderRecords();
+}
+
+document.addEventListener("DOMContentLoaded", init);
